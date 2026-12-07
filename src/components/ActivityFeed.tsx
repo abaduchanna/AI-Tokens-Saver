@@ -134,9 +134,9 @@ export function ActivityFeed({
           <div className="activity-feed__empty-icon activity-feed__empty-icon--waiting" aria-hidden="true">
             <WifiSlash weight="duotone" />
           </div>
-          <p className="activity-feed__empty-title">Waiting for the TokenTrim proxy</p>
+          <p className="activity-feed__empty-title">Waiting for the AI Tokens Saver proxy</p>
           <p className="activity-feed__empty-body">
-            TokenTrim will reconnect as soon as the proxy is back online.
+            AI Tokens Saver will reconnect as soon as the proxy is back online.
           </p>
         </div>
       ) : (
@@ -433,10 +433,10 @@ function CompressionDiff({ requestId }: { requestId: string }) {
   } else if (!result) {
     body = "Loading...";
   } else if (result.requestMessages?.length && !result.compressedMessages) {
-    body = "TokenTrim does not record the text before compression for this kind of request.";
+    body = "AI Tokens Saver does not record the text before compression for this kind of request.";
   } else if (!view) {
     body =
-      "Not available for this request. TokenTrim keeps the text in memory only, so it is gone after a restart.";
+      "Not available for this request. AI Tokens Saver keeps the text in memory only, so it is gone after a restart.";
   } else if (!view.lines) {
     // Too large to diff: show both sides whole.
     return (

@@ -10,9 +10,9 @@ const RUNTIME_DOWN_KEY = "headroom_urgent_runtime_down_date";
 // no threshold is crossed, a generic reminder. One key keeps the two mutually
 // exclusive so a gated free user gets at most one upgrade nudge per ~24h.
 const DAILY_NUDGE_KEY = "headroom_urgent_nudge_date";
-const NUDGE_REMINDER_TITLE = "TokenTrim is ready when you are";
+const NUDGE_REMINDER_TITLE = "AI Tokens Saver is ready when you are";
 const NUDGE_REMINDER_BODY =
-  "You're on the free plan. Upgrade to keep TokenTrim optimizing every prompt.";
+  "You're on the free plan. Upgrade to keep AI Tokens Saver optimizing every prompt.";
 
 // Codex uses a storage key distinct from the Claude gate so a Claude
 // notification firing in the same window can't suppress the Codex one.
@@ -36,7 +36,7 @@ function usageNudgeTitle(
   const prefix = NUDGE_PREFIXES[level] ?? "Heads up";
   const pct = thresholds?.[level - 1];
   if (pct == null) return `${prefix}: weekly ${product} usage rising`;
-  const pause = disableAt != null ? ` (TokenTrim pauses at ${disableAt}%)` : "";
+  const pause = disableAt != null ? ` (AI Tokens Saver pauses at ${disableAt}%)` : "";
   return `${prefix}: ${pct}% of your weekly ${product} usage${pause}`;
 }
 
@@ -51,9 +51,9 @@ export async function maybeFireUrgentPricingNotifications(
   if (status.needsAuthentication) {
     await fireOncePerDay(
       NEEDS_AUTH_KEY,
-      "TokenTrim needs you to sign in",
+      "AI Tokens Saver needs you to sign in",
       status.gateMessage ||
-        "Sign in to TokenTrim to keep optimization running.",
+        "Sign in to AI Tokens Saver to keep optimization running.",
       "signin"
     );
     return;
@@ -62,10 +62,10 @@ export async function maybeFireUrgentPricingNotifications(
   if (!status.optimizationAllowed) {
     const base =
       status.gateMessage ||
-      "Your current plan has optimization disabled. Open TokenTrim to review.";
+      "Your current plan has optimization disabled. Open AI Tokens Saver to review.";
     await fireOncePerDay(
       OPTIMIZATION_BLOCKED_KEY,
-      "TokenTrim optimization is off",
+      "AI Tokens Saver optimization is off",
       unsavedLabel ? `${base} ${unsavedLabel}` : base,
       "billing"
     );
@@ -76,9 +76,9 @@ export async function maybeFireUrgentPricingNotifications(
   if (codex && !codex.optimizationAllowed) {
     await fireOncePerDay(
       CODEX_OPTIMIZATION_BLOCKED_KEY,
-      "TokenTrim optimization is off",
+      "AI Tokens Saver optimization is off",
       codex.gateMessage ||
-        "ChatGPT Codex optimization is paused. Open TokenTrim to review.",
+        "ChatGPT Codex optimization is paused. Open AI Tokens Saver to review.",
       "billing"
     );
     return;
@@ -125,7 +125,7 @@ function pickUsageNudge(
       ),
       body:
         codex!.gateMessage ||
-        "TokenTrim will pause ChatGPT Codex optimization at your weekly cap. Upgrade to keep going.",
+        "AI Tokens Saver will pause ChatGPT Codex optimization at your weekly cap. Upgrade to keep going.",
     };
   }
 
@@ -138,7 +138,7 @@ function pickUsageNudge(
     ),
     body:
       status.gateMessage ||
-      "TokenTrim will pause optimization at your weekly usage cap. Upgrade to keep going.",
+      "AI Tokens Saver will pause optimization at your weekly usage cap. Upgrade to keep going.",
   };
 }
 
@@ -209,7 +209,7 @@ export async function maybeFireUrgentRuntimeNotification(
     // A restart handing the port over to itself is not a crash. The
     // intercept publishes this hint within 15s of an update relaunch and
     // clears it as soon as the old instance's sockets drain, so notifying
-    // over it fires "TokenTrim stopped running" whose own body says there is
+    // over it fires "AI Tokens Saver stopped running" whose own body says there is
     // nothing to do -- which is how the channel gets muted (0.9.10 -> 0.9.14
     // Windows update). The in-app banner still shows it.
     !runtime.startupErrorHint?.includes("still being released");
@@ -243,14 +243,14 @@ export async function maybeFireUrgentRuntimeNotification(
   if (now - streakStart < RUNTIME_DOWN_CONFIRM_MS) return;
 
   const body = runtime.startupErrorHint
-    ? `TokenTrim isn't running. ${runtime.startupErrorHint}`
+    ? `AI Tokens Saver isn't running. ${runtime.startupErrorHint}`
     : runtime.startupError
-    ? `TokenTrim isn't running: ${runtime.startupError}`
-    : "TokenTrim isn't running. Open the tray to restart it.";
+    ? `AI Tokens Saver isn't running: ${runtime.startupError}`
+    : "AI Tokens Saver isn't running. Open the tray to restart it.";
 
   await fireOncePerDay(
     RUNTIME_DOWN_KEY,
-    "TokenTrim stopped running",
+    "AI Tokens Saver stopped running",
     body,
     "runtime"
   );
@@ -352,8 +352,8 @@ function isNotifyingWebview(): boolean {
   return getCurrentWindow().label === "main";
 }
 
-// Background notices are redundant while the user can see TokenTrim, and that
-// means ANY TokenTrim window: checking only the calling one let the hidden main
+// Background notices are redundant while the user can see AI Tokens Saver, and that
+// means ANY AI Tokens Saver window: checking only the calling one let the hidden main
 // webview notify over the onboarding launcher. A failed probe counts as
 // visible so a broken bridge can't spam.
 export async function shouldNotifyInBackground(): Promise<boolean> {

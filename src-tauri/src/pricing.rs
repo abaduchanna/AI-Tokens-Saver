@@ -1167,7 +1167,7 @@ pub fn status_fetched_within(window: std::time::Duration) -> bool {
         .is_some_and(|at| at.elapsed() < window)
 }
 
-/// TokenTrim: fully local, unlimited status. No account server, no trial,
+/// AI Tokens Saver: fully local, unlimited status. No account server, no trial,
 /// no paywall — the optimizer always runs. No request leaves the machine.
 pub fn get_pricing_status(state: &AppState) -> Result<HeadroomPricingStatus, String> {
     *LAST_STATUS_FETCH.lock() = Some(std::time::Instant::now());
@@ -1203,7 +1203,7 @@ fn local_unlimited_status(state: &AppState) -> HeadroomPricingStatus {
         should_nudge: false,
         nudge_level: 0,
         gate_reason: None,
-        gate_message: "TokenTrim: unlimited local optimization.".into(),
+        gate_message: "AI Tokens Saver: unlimited local optimization.".into(),
         nudge_threshold_percent: None,
         effective_nudge_thresholds_percent: None,
         disable_threshold_percent: None,
@@ -4487,10 +4487,10 @@ fn fetch_remote_account_with_base_url(
     })
 }
 
-/// TokenTrim: the vendor account/pricing/telemetry API is disabled. Every
+/// AI Tokens Saver: the vendor account/pricing/telemetry API is disabled. Every
 /// call that used it fails fast locally without touching the network.
 fn http_client() -> Result<Client, String> {
-    Err("TokenTrim: vendor account server disabled".to_string())
+    Err("AI Tokens Saver: vendor account server disabled".to_string())
 }
 
 fn anthropic_http_client() -> Result<Client, String> {

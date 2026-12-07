@@ -6,7 +6,7 @@ import { useEffect } from "react";
 // pulls Sentry's report dialog from their CDN, which script-src 'self' blocks.
 export function CrashFallback() {
   // A crash before App signals boot-complete would render this underneath the
-  // opaque #boot-loading overlay, leaving "Launching TokenTrim" up forever.
+  // opaque #boot-loading overlay, leaving "Launching AI Tokens Saver" up forever.
   // The event removes the overlay (main.tsx) and stops its fake progress.
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("headroom:boot-complete"));
@@ -14,7 +14,7 @@ export function CrashFallback() {
 
   return (
     <div className="crash-fallback">
-      <p>TokenTrim hit an unexpected error.</p>
+      <p>AI Tokens Saver hit an unexpected error.</p>
       <button type="button" onClick={() => window.location.reload()}>
         Reload
       </button>

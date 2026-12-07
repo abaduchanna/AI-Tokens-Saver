@@ -199,7 +199,7 @@ export function magicLinkScreenCopy(
 ): { title: string; body: string } {
   if (state === "confirm") {
     return {
-      title: "Sign in to TokenTrim?",
+      title: "Sign in to AI Tokens Saver?",
       body: `This link signs this app in as ${email}. Continue only if you just requested it.`,
     };
   }

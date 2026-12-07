@@ -66,13 +66,13 @@ async function maybeFireGraceNotification(
   const hoursLeft = Math.max(0, Math.round((graceEndsAt - now) / (60 * 60 * 1000)));
   const body =
     hoursLeft <= 2
-      ? `Less than ${hoursLeft + 1} hour(s) left. Create a TokenTrim account to start your 7-day trial.`
+      ? `Less than ${hoursLeft + 1} hour(s) left. Create a AI Tokens Saver account to start your 7-day trial.`
       : `${hoursLeft} hours left in your 72-hour access window. Create an account to unlock a 7-day trial.`;
 
   // Claim the threshold before awaiting so an overlapping tick can't send it
   // twice. sendNotification never throws, so the claim always stood anyway.
   localStorage.setItem(GRACE_THRESHOLD_KEY, String(nextIndex));
-  await sendNotification("Start Your TokenTrim Trial", body, "signup");
+  await sendNotification("Start Your AI Tokens Saver Trial", body, "signup");
 }
 
 // Once per install, as soon as the trial has saved something worth naming
@@ -125,17 +125,17 @@ async function maybeFireTrialExpiryNotification(
 
   const ending =
     usageDaysLeft != null
-      ? `Your TokenTrim trial ends after ${daysLeft} more day${daysLeft === 1 ? "" : "s"} of use. Upgrade to keep optimization enabled.`
+      ? `Your AI Tokens Saver trial ends after ${daysLeft} more day${daysLeft === 1 ? "" : "s"} of use. Upgrade to keep optimization enabled.`
       : daysLeft === 0
-        ? "Your TokenTrim trial ends today. Upgrade now to keep optimization enabled."
+        ? "Your AI Tokens Saver trial ends today. Upgrade now to keep optimization enabled."
         : daysLeft === 1
-          ? "Your TokenTrim trial ends tomorrow. Upgrade today to keep optimization enabled."
-          : `Your TokenTrim trial ends in ${daysLeft} days. Upgrade to keep optimization enabled.`;
+          ? "Your AI Tokens Saver trial ends tomorrow. Upgrade today to keep optimization enabled."
+          : `Your AI Tokens Saver trial ends in ${daysLeft} days. Upgrade to keep optimization enabled.`;
 
   // Claimed before awaiting, as in the grace path above.
   localStorage.setItem(TRIAL_EXPIRY_DATE_KEY, today);
   const body = savedLabel ? `${savedLabel} ${ending}` : ending;
-  await sendNotification("TokenTrim Trial Ending Soon", body, "billing");
+  await sendNotification("AI Tokens Saver Trial Ending Soon", body, "billing");
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -108,7 +108,7 @@ export function activityDotVisible(
 }
 
 /// Runtime status poll cadence for the main window. It keeps a slow poll while
-/// hidden: the "TokenTrim stopped running" notification only fires while the
+/// hidden: the "AI Tokens Saver stopped running" notification only fires while the
 /// window is hidden, so a focused-only poll could never raise it.
 export function runtimeStatusPollMs(focused: boolean): number {
   return focused ? 3_000 : 30_000;

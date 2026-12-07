@@ -10,7 +10,7 @@ export interface ReconnectModalProps {
   onReconnect: (client: UnroutedClient) => void;
 }
 
-/// Shown when an agent ran on this machine while TokenTrim saw nothing from it
+/// Shown when an agent ran on this machine while AI Tokens Saver saw nothing from it
 /// (Rust `detect_unrouted_clients`). Asks before flipping a connection the
 /// user or the app switched off; a merely stale one was re-applied already.
 export function ReconnectModal({

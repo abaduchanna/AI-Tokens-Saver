@@ -21,7 +21,7 @@ export function platformPreviewSupportMailto(context: {
   appVersion: string;
   headroomVersion: string;
 }): string {
-  const subject = `TokenTrim ${context.platform ?? "platform"} preview issue`;
+  const subject = `AI Tokens Saver ${context.platform ?? "platform"} preview issue`;
   const body =
     "What happened, and what were you doing at the time?\n\n\n" +
     "---\n" +
@@ -29,7 +29,7 @@ export function platformPreviewSupportMailto(context: {
     [
       `Platform: ${context.platform ?? "unknown"}`,
       `App version: ${context.appVersion}`,
-      `TokenTrim CLI: ${context.headroomVersion}`,
+      `AI Tokens Saver CLI: ${context.headroomVersion}`,
     ].join("\n");
   return `mailto:${PREVIEW_SUPPORT_EMAIL}?subject=${encodeURIComponent(
     subject,

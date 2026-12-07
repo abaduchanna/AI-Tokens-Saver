@@ -31,7 +31,7 @@ export interface SavingsChartDatum {
   // against the user's overall mean reply length), so the chip says so when
   // it is the only output figure in a window.
   outputTokensSaved: number;
-  // Tool-schema deferral, the third TokenTrim layer, priced upstream at the
+  // Tool-schema deferral, the third AI Tokens Saver layer, priced upstream at the
   // cache-read rate. Zero for buckets before per-bucket sampling began
   // (2026-09-02) -- the backend only exposed a lifetime total, so those bars
   // understate this layer rather than misreport it.
@@ -112,8 +112,8 @@ export function readCostUsd(point: {
 }
 
 /** Billable-dollar input-compression rate: the share of the COMPRESSIBLE
- * input spend TokenTrim removed. Cache reads are excluded from the denominator
- * (they bill at ~0.1x and TokenTrim deliberately never touches the cached
+ * input spend AI Tokens Saver removed. Cache reads are excluded from the denominator
+ * (they bill at ~0.1x and AI Tokens Saver deliberately never touches the cached
  * prefix); output shaping is never part of this rate.
  *
  * Superseded by `newInputSavingsRate` as the headline basis, but kept as the
@@ -153,8 +153,8 @@ export function compressibleInputSavingsRate(
  * INVARIANT (set with Garm, 2026-09-03; do NOT change the basis without asking
  * him first). Every input-savings number the user sees -- this rate, the
  * headline input % chip, AND the history chart's saved/spent bars -- is
- * measured against JUST the new input TokenTrim can compress, on BOTH sides:
- *   numerator   = tokens TokenTrim removed from that new input
+ * measured against JUST the new input AI Tokens Saver can compress, on BOTH sides:
+ *   numerator   = tokens AI Tokens Saver removed from that new input
  *   denominator = the new input that reached the model (uncached + cache-write)
  * The re-sent cached prefix and provider cache reads are excluded from both;
  * layers that ride the cached prefix (tool-schema deferral) are excluded too.
@@ -172,7 +172,7 @@ export function compressibleInputSavingsRate(
  * NEW-INPUT basis: saved tokens vs the input that newly entered context
  * (provider-billed uncached + cache-write tokens, sampled locally from the
  * proxy's cumulative counters -- see `newInputTokens`). The re-sent cached
- * prefix never enters the denominator: TokenTrim deliberately never rewrites
+ * prefix never enters the denominator: AI Tokens Saver deliberately never rewrites
  * it, so it carries no compression opportunity, and counting it drove this
  * rate toward zero as sessions grew (2026-09-02 fleet analysis: displayed ~5%
  * while compression of actually-touchable input ran ~30%). Both counts come
@@ -380,7 +380,7 @@ export function buildHourlySavingsWindow(data: HourlySavingsPoint[], day: Date) 
 }
 
 /** Bucket spend with the provider cache-read portion stripped out: the slice
- * of the bill TokenTrim can actually act on. Cache reads bill at ~0.1x and the
+ * of the bill AI Tokens Saver can actually act on. Cache reads bill at ~0.1x and the
  * cached prefix is deliberately left intact, so counting them makes every bar
  * dwarf its own savings segment and contradicts the compression-rate chip
  * above it (which uses the same denominator, see `compressibleInputSavingsRate`).
@@ -429,7 +429,7 @@ export function compressibleSpend(point: {
  * The one thing it must NEVER return is the full forwarded count: that puts the
  * re-sent cached prefix into the denominator, which is the 2026-09-02
  * inflation (a cache-heavy bucket forwarded 928M tokens, 681M of them cache
- * reads TokenTrim never touches -- see `bar_spent_never_counts_cache_reads`).
+ * reads AI Tokens Saver never touches -- see `bar_spent_never_counts_cache_reads`).
  * `compressibleSpend`'s no-coverage branch returns the full count on purpose
  * for buckets with genuinely no caching, where full == new input; the guard
  * test pins that the moment cache reads exist, they are excluded.
@@ -757,7 +757,7 @@ const SUPPORTED_CONNECTOR_IDS = new Set([
 ]);
 
 export function baseUrlTakeoverNotice(replaced: string): string {
-  return `This client was routed through ${replaced}. TokenTrim puts it back when you turn the connector off.`;
+  return `This client was routed through ${replaced}. AI Tokens Saver puts it back when you turn the connector off.`;
 }
 
 // Null when there is nothing beyond the switch itself: the row's status line
@@ -842,7 +842,7 @@ export function connectorStatusLine(
   if (!connector.enabled) {
     return null;
   }
-  // `verified` attests only that TokenTrim wrote what it needed to write, so it
+  // `verified` attests only that AI Tokens Saver wrote what it needed to write, so it
   // is a setup failure, never "the client has not restarted yet".
   if (!connector.verified) {
     return {
@@ -857,7 +857,7 @@ export function connectorStatusLine(
   }
   if (connector.verification && !connector.verification.proxyReachable) {
     return {
-      text: "TokenTrim's proxy isn't answering yet.",
+      text: "AI Tokens Saver's proxy isn't answering yet.",
       tone: "reason"
     };
   }
@@ -902,7 +902,7 @@ export function hasEnabledConnector(connectors: ClientConnectorStatus[]) {
 
 export type ConnectorDashboardTone = "active" | "pending" | "idle" | "off";
 
-export const RAN_WITHOUT_HEADROOM = "Ran without TokenTrim";
+export const RAN_WITHOUT_HEADROOM = "Ran without AI Tokens Saver";
 
 export function connectorDashboardStatus(
   connector: ClientConnectorStatus,
@@ -988,7 +988,7 @@ export function calloutBannerFor({
   runtimeHealthy: boolean;
   kompressWarming: boolean;
   connectorPhase: "disabled" | "verifying" | "healthy";
-  /** setupHealthAlert.unroutedCallout: an agent the user can restart ran around TokenTrim. */
+  /** setupHealthAlert.unroutedCallout: an agent the user can restart ran around AI Tokens Saver. */
   unrouted?: { title: string; detail: string; offerVscode?: boolean } | null;
 }): CalloutBanner {
   const primaryIssue = runtimeIssues.length > 0 ? splitIssue(runtimeIssues[0]) : null;
@@ -997,7 +997,7 @@ export function calloutBannerFor({
   if (!runtimeStatus) {
     return {
       tone: "disconnected",
-      title: "TokenTrim status is unavailable."
+      title: "AI Tokens Saver status is unavailable."
     };
   }
 
@@ -1010,24 +1010,24 @@ export function calloutBannerFor({
         tone: "auto-paused",
         title: primaryIssue?.detail
           ? primaryIssue.lead
-          : "TokenTrim stopped unexpectedly. Traffic is passing through unoptimized."
+          : "AI Tokens Saver stopped unexpectedly. Traffic is passing through unoptimized."
       };
     }
     return {
       tone: "paused",
-      title: "TokenTrim is paused."
+      title: "AI Tokens Saver is paused."
     };
   }
 
   if (runtimeStatus.starting) {
     return {
       tone: "starting",
-      title: "TokenTrim is starting up."
+      title: "AI Tokens Saver is starting up."
     };
   }
 
   // Every client is wired to 127.0.0.1:6767, so a failed intercept bind means
-  // nothing reaches TokenTrim and the bypass cannot pass traffic through either.
+  // nothing reaches AI Tokens Saver and the bypass cannot pass traffic through either.
   // A pricing banner here would claim traffic still flows unoptimized and hide
   // the one remedy that works (freeing the port).
   // Keyed on the hint itself, not runtimeIssues: `running` only reflects the
@@ -1037,7 +1037,7 @@ export function calloutBannerFor({
     return {
       tone: "disconnected",
       title: endSentence(
-        `TokenTrim is not hooked up right now: ${splitIssue(runtimeStatus.startupErrorHint).lead}`
+        `AI Tokens Saver is not hooked up right now: ${splitIssue(runtimeStatus.startupErrorHint).lead}`
       )
     };
   }
@@ -1084,7 +1084,7 @@ export function calloutBannerFor({
     if (connectorPhase === "disabled") {
       return {
         tone: "disabled",
-        title: "No coding tools connected, so TokenTrim isn't saving anything."
+        title: "No coding tools connected, so AI Tokens Saver isn't saving anything."
       };
     }
     // Evidence beats the generic "verify" ask, and outranks a healthy
@@ -1101,12 +1101,12 @@ export function calloutBannerFor({
     if (kompressWarming) {
       return {
         tone: "healthy",
-        title: "TokenTrim is running while finishing setup."
+        title: "AI Tokens Saver is running while finishing setup."
       };
     }
     return {
       tone: "healthy",
-      title: "TokenTrim is running and trimming prompt bloat."
+      title: "AI Tokens Saver is running and trimming prompt bloat."
     };
   }
 
@@ -1115,10 +1115,10 @@ export function calloutBannerFor({
     tone: disconnected ? "disconnected" : "degraded",
     title: disconnected
       ? runtimeIssues.length > 0
-        ? endSentence(`TokenTrim is not hooked up right now: ${issueSummary}`)
-        : "TokenTrim is not hooked up right now."
+        ? endSentence(`AI Tokens Saver is not hooked up right now: ${issueSummary}`)
+        : "AI Tokens Saver is not hooked up right now."
       : runtimeIssues.length > 0
-        ? endSentence(`TokenTrim needs attention: ${issueSummary}`)
-        : "TokenTrim is running, but something needs attention."
+        ? endSentence(`AI Tokens Saver needs attention: ${issueSummary}`)
+        : "AI Tokens Saver is running, but something needs attention."
   };
 }

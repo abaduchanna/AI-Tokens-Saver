@@ -32,7 +32,7 @@ export function VSCodeWrapperPanel() {
         <div>
           <h3>VS Code panel restart</h3>
           <p className="panel-card__subtitle">
-            Let TokenTrim restart Claude Code in the VS Code panel for Remote Control. Turn this off
+            Let AI Tokens Saver restart Claude Code in the VS Code panel for Remote Control. Turn this off
             if your security policy blocks the process wrapper. Proxy routing and tool search stay
             enabled.
           </p>

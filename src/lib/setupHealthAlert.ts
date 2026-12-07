@@ -6,14 +6,14 @@ import { formatDayKey, RAN_WITHOUT_HEADROOM } from "./dashboardHelpers";
 import type { ClientConnectorStatus, DashboardState, UnroutedClient } from "./types";
 
 // Nothing at all has come through. This is the weaker of the two signals:
-// uptime is not the same as time spent coding (TokenTrim can autostart at
+// uptime is not the same as time spent coding (AI Tokens Saver can autostart at
 // login), so a clock on its own cannot tell "the hookup is broken" from "the
 // user has not opened a terminal yet". The connector predicate below carries
 // most of the confidence here; the timer is just a floor.
 export const SETUP_STALL_NO_TRAFFIC_AFTER_MS = 30 * 60 * 1000;
 
 // Requests are arriving and none of them are being optimized. The user is
-// demonstrably at their keyboard routing traffic through TokenTrim, so this
+// demonstrably at their keyboard routing traffic through AI Tokens Saver, so this
 // fires sooner and leans on request volume rather than the clock: ten requests
 // with nothing trimmed does not happen by accident, and every minute of
 // waiting is a minute of them getting no value while believing it works.
@@ -36,7 +36,7 @@ export const SETUP_STALL_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 // Drift: the install has saved before, but the trailing daily buckets show
 // traffic passing through with nothing optimized. That is the desktop-side
 // mirror of the server's "on but idle" admin scope, and it means the hookup
-// broke after it had been working (agent reconnected outside TokenTrim,
+// broke after it had been working (agent reconnected outside AI Tokens Saver,
 // optimization silently off) rather than never having worked.
 export const SAVINGS_DRIFT_WINDOW_DAYS = 3;
 // ponytail: crude evidence floor so a trickle (one stray request, health
@@ -51,7 +51,7 @@ export const SAVINGS_DRIFT_MAX_BUCKET_AGE_DAYS = 4;
 // land in one local day.
 const SETUP_STALL_DAY_KEY = "headroom_setup_stall_date";
 
-// "no_traffic": TokenTrim never saw a request, so the hookup itself is suspect
+// "no_traffic": AI Tokens Saver never saw a request, so the hookup itself is suspect
 // (terminal still running the pre-install environment is the classic cause).
 // "no_savings": requests are arriving but nothing is being trimmed, which is a
 // different failure - optimization paused, gated, or misconfigured.
@@ -67,35 +67,35 @@ export function setupStallNoTrafficMinutes(): number {
   return Math.round(SETUP_STALL_NO_TRAFFIC_AFTER_MS / 60_000);
 }
 
-const STALL_TITLE = "TokenTrim hasn't saved anything yet";
+const STALL_TITLE = "AI Tokens Saver hasn't saved anything yet";
 
 /// The drift branch fires on installs that HAVE saved before, so the shared
 /// "yet" title would be factually wrong there.
 export function stallTitle(kind: SetupStallKind): string {
-  return kind === "drift" ? "TokenTrim has stopped saving" : STALL_TITLE;
+  return kind === "drift" ? "AI Tokens Saver has stopped saving" : STALL_TITLE;
 }
 
 function stallBody(kind: SetupStallKind): string {
   if (kind === "drift") {
-    return "Nothing has been optimized for days. Your coding agent has probably disconnected. Open TokenTrim to check.";
+    return "Nothing has been optimized for days. Your coding agent has probably disconnected. Open AI Tokens Saver to check.";
   }
   if (kind === "no_traffic") {
-    return `Your coding agent is connected, but no requests have come through in ${setupStallNoTrafficMinutes()} minutes. Open TokenTrim to check.`;
+    return `Your coding agent is connected, but no requests have come through in ${setupStallNoTrafficMinutes()} minutes. Open AI Tokens Saver to check.`;
   }
-  return "Requests are reaching TokenTrim, but none are being optimized. Open TokenTrim to check.";
+  return "Requests are reaching AI Tokens Saver, but none are being optimized. Open AI Tokens Saver to check.";
 }
 
 /// In-app phrasing of the same two failures. `stallBody` above is written for a
-/// native notification and ends with "Open TokenTrim to check", which reads as
-/// nonsense on a banner inside TokenTrim.
+/// native notification and ends with "Open AI Tokens Saver to check", which reads as
+/// nonsense on a banner inside AI Tokens Saver.
 function stallBannerBody(kind: SetupStallKind): string {
   if (kind === "drift") {
-    return "Requests are passing through, but nothing has been optimized for days. Restart your coding agent so it reconnects through TokenTrim.";
+    return "Requests are passing through, but nothing has been optimized for days. Restart your coding agent so it reconnects through AI Tokens Saver.";
   }
   if (kind === "no_traffic") {
-    return "No requests have come through TokenTrim yet. Restart your terminal or editor so it picks up TokenTrim's settings.";
+    return "No requests have come through AI Tokens Saver yet. Restart your terminal or editor so it picks up AI Tokens Saver's settings.";
   }
-  return "Requests are reaching TokenTrim, but none are being optimized. Check below that your coding tool is still connected.";
+  return "Requests are reaching AI Tokens Saver, but none are being optimized. Check below that your coding tool is still connected.";
 }
 
 export interface SetupStallContext {
@@ -114,7 +114,7 @@ export interface SetupStallContext {
 }
 
 /// A connector we configured that has never seen traffic come back through
-/// TokenTrim - the same state the Home banner surfaces as "restart it first".
+/// AI Tokens Saver - the same state the Home banner surfaces as "restart it first".
 /// This, not the clock, is what makes a no-traffic alert trustworthy.
 ///
 /// Undefined connectors means status hasn't loaded; stay quiet rather than
@@ -177,7 +177,7 @@ export function evaluateSetupStall(
   if (!dashboard.bootstrapComplete || !dashboard.pythonRuntimeInstalled) {
     return null;
   }
-  // Nothing routes through TokenTrim until the Terms gate is cleared, so zero
+  // Nothing routes through AI Tokens Saver until the Terms gate is cleared, so zero
   // savings there says nothing about the setup.
   if (needsTermsAcceptance(dashboard.requiredTermsVersion, dashboard.acceptedTermsVersion)) {
     return null;
@@ -229,7 +229,7 @@ export function evaluateSetupStall(
 /// where the interrupting modal could not, so this drops the predicate and
 /// leans on the launch/lifetime gates below instead.
 ///
-/// `uptimeMs` is time since THIS app run started, not since install (TokenTrim
+/// `uptimeMs` is time since THIS app run started, not since install (AI Tokens Saver
 /// can autostart at login), so it cannot express "a while with nothing
 /// happening" on its own. `launchExperience` and `lifetimeRequests` both
 /// survive a restart, and together they do: not the first launch, and not one
@@ -307,7 +307,7 @@ export interface StallLineVisibility {
 /// so ~47 of them could not have been shown this line.
 ///
 /// The runtime gates below are what the old tone check bought implicitly: when
-/// TokenTrim itself is down, paused or still booting, "no request has come
+/// AI Tokens Saver itself is down, paused or still booting, "no request has come
 /// through" is true but "restart your terminal" is advice that cannot work -
 /// the same reasoning as `intercept_bind_failed` in the Rust nudge.
 ///
@@ -386,11 +386,11 @@ export async function maybeFireSetupStallAlert(
 
 const UNROUTED_ALERT_DAY_KEY = "headroom_unrouted_alert_date";
 
-/// Title and per-agent line for the agent-ran-without-TokenTrim alert. An
+/// Title and per-agent line for the agent-ran-without-AI Tokens Saver alert. An
 /// enabled agent had its connection re-applied before this shows, so the ask
 /// is only a restart; a switched-off one needs the user's say-so.
 export function unroutedTitle(clients: UnroutedClient[]): string {
-  return `${clients.map((client) => client.name).join(" and ")} ran without TokenTrim`;
+  return `${clients.map((client) => client.name).join(" and ")} ran without AI Tokens Saver`;
 }
 
 export function unroutedBody(client: UnroutedClient): string {
@@ -407,12 +407,12 @@ export function unroutedBody(client: UnroutedClient): string {
   // and reopen" alone sent a customer searching settings for weeks
   // (2026-10-12), and the rewrite still left him asking which to open first.
   return client.enabled
-    ? `${client.name} ran in the last day without going through TokenTrim, usually because it was already open when TokenTrim started. Always open TokenTrim first, then ${client.name}. To fix it now, quit and reopen ${client.name} (or reload your editor). Nothing to change in settings.`
+    ? `${client.name} ran in the last day without going through AI Tokens Saver, usually because it was already open when AI Tokens Saver started. Always open AI Tokens Saver first, then ${client.name}. To fix it now, quit and reopen ${client.name} (or reload your editor). Nothing to change in settings.`
     : `${client.name}'s connector is off, so nothing was optimized. Reconnect it to resume saving.`;
 }
 
 /// Headline and fix for the Home banner while an agent the user can restart
-/// keeps bypassing TokenTrim. The badge's tooltip alone left never-routed
+/// keeps bypassing AI Tokens Saver. The badge's tooltip alone left never-routed
 /// installs reading "send a message to verify" for days (~13% of signups,
 /// 2026-10-29). No restart routes a Claude desktop app session, so that one
 /// gets the way out instead: Claude Code in VS Code, the same account.
@@ -424,7 +424,7 @@ export function unroutedCallout(
   if (clients.length === 0) {
     return enabled.length > 0
       ? {
-          title: "TokenTrim does not work with the Claude Desktop app.",
+          title: "AI Tokens Saver does not work with the Claude Desktop app.",
           detail:
             "Due to design decisions by Anthropic, we are unable to apply our token saving logic. Instead, please use Claude Code in VS Code.",
           offerVscode: true,
@@ -435,7 +435,7 @@ export function unroutedCallout(
   const detail =
     clients.length === 1 && clients[0].diagnosis
       ? clients[0].diagnosis
-      : `Quit and reopen ${names} (or reload your editor) so it goes through TokenTrim.`;
+      : `Quit and reopen ${names} (or reload your editor) so it goes through AI Tokens Saver.`;
   return { title: `${unroutedTitle(clients)}.`, detail };
 }
 
@@ -453,7 +453,7 @@ export function mergeUnroutedBadges(
   ];
 }
 
-/// Drops a finding once that agent's requests reach TokenTrim, or once the
+/// Drops a finding once that agent's requests reach AI Tokens Saver, or once the
 /// user switches its connector off: the finding's `enabled` is from the scan,
 /// and the Home banner would keep asking for a restart that cannot route it.
 /// Returns `current` itself when nothing changed, so a state setter skips the

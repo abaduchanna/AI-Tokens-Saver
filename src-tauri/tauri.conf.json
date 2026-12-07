@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TokenTrim",
+  "productName": "AI Tokens Saver",
   "version": "0.9.69",
   "identifier": "com.tokentrim.app",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "TokenTrim",
+        "title": "AI Tokens Saver",
         "width": 760,
         "height": 560,
         "resizable": false,
@@ -34,7 +34,7 @@
       },
       {
         "label": "launcher",
-        "title": "Welcome to TokenTrim",
+        "title": "Welcome to AI Tokens Saver",
         "width": 760,
         "height": 540,
         "resizable": false,

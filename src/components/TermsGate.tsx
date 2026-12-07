@@ -65,7 +65,7 @@ export function TermsGate({
         {!signInPresentation && (
           <p className="terms-gate__copy">
             Please review and accept our Terms of Service to continue using
-            TokenTrim.
+            AI Tokens Saver.
           </p>
         )}
         {authSection}

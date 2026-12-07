@@ -1,4 +1,4 @@
-"""Draws the TokenTrim app icon (1024px) and the in-app SVG logo."""
+"""Draws the AI Tokens Saver app icon (1024px) and the in-app SVG logo."""
 from PIL import Image, ImageDraw
 
 S = 1024
