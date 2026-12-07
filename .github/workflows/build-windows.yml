@@ -34,7 +34,15 @@ jobs:
 
       - name: Build NSIS installer
         shell: bash
-        run: npx tauri build --bundles nsis
+        # The app downloads upstream's public signed Python runtime by SHA-256.
+        # SHA is the runtime v0.9.69 ships with; KEY must equal
+        # `python scripts/build-windows-signed-runtime.py generation`.
+        env:
+          HEADROOM_SIGNED_RUNTIME_SHA256: f08f7cb8833651faa1d73ef4ad789fea13bed1abbac63d2c9f40f5c43ca76286
+        run: |
+          export HEADROOM_SIGNED_RUNTIME_KEY="$(python scripts/build-windows-signed-runtime.py generation)"
+          echo "runtime key: $HEADROOM_SIGNED_RUNTIME_KEY"
+          npx tauri build --bundles nsis
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
