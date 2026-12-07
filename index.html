@@ -19,15 +19,17 @@
         height: 100%;
       }
 
+      /* Splash: theme-invariant one-off, mirrors the TokenTrim tokens. */
       #boot-loading {
         position: fixed;
         inset: 0;
         display: grid;
         place-items: center;
         background:
-          radial-gradient(circle at top left, rgba(214, 205, 165, 0.56), transparent 22%),
-          linear-gradient(180deg, #e7e3dd 0%, #dedad2 100%);
-        color: #241f1d;
+          radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 30%),
+          linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        color: #f8fafc;
+        font-family: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
         z-index: 999;
         transition: opacity 200ms ease;
       }
@@ -39,10 +41,10 @@
 
       .boot-loading__panel {
         width: min(560px, calc(100vw - 40px));
-        border: 1px solid rgba(36, 31, 29, 0.1);
-        border-radius: 22px;
-        background: rgba(255, 251, 245, 0.92);
-        box-shadow: 0 20px 60px rgba(36, 31, 29, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 18px;
+        background: rgba(30, 41, 59, 0.92);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
         padding: 24px 22px;
       }
 
@@ -54,7 +56,7 @@
       .boot-loading__copy {
         margin: 0;
         font-size: 0.9rem;
-        color: #615953;
+        color: #cbd5e1;
       }
 
       .boot-loading__track {
@@ -63,7 +65,7 @@
         height: 10px;
         border-radius: 999px;
         overflow: hidden;
-        background: rgba(36, 31, 29, 0.12);
+        background: rgba(148, 163, 184, 0.16);
       }
 
       .boot-loading__fill {
@@ -71,48 +73,21 @@
         width: 16%;
         height: 100%;
         border-radius: inherit;
-        background: linear-gradient(90deg, #89bc32, #3ca67d);
+        background: linear-gradient(90deg, #16a34a, #4ade80);
         transition: width 240ms ease;
       }
 
       .boot-loading__status {
         margin: 10px 0 0;
         font-size: 0.86rem;
-        color: #4f4742;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        #boot-loading {
-          background:
-            radial-gradient(circle at top left, rgba(60, 55, 40, 0.5), transparent 22%),
-            linear-gradient(180deg, #1e1c19 0%, #1a1815 100%);
-          color: #f2ede8;
-        }
-
-        .boot-loading__panel {
-          background: rgba(38, 34, 30, 0.95);
-          border-color: rgba(255, 255, 255, 0.1);
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-        }
-
-        .boot-loading__copy {
-          color: rgba(242, 237, 232, 0.6);
-        }
-
-        .boot-loading__track {
-          background: rgba(255, 255, 255, 0.1);
-        }
-
-        .boot-loading__status {
-          color: rgba(242, 237, 232, 0.55);
-        }
+        color: #94a3b8;
       }
     </style>
   </head>
   <body>
     <div id="boot-loading" aria-live="polite">
       <div class="boot-loading__panel">
-        <h1 class="boot-loading__title">Launching Headroom</h1>
+        <h1 class="boot-loading__title">Launching TokenTrim</h1>
         <p class="boot-loading__copy">
           Starting local services and loading your dashboard.
         </p>
