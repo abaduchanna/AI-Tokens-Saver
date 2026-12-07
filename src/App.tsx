@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -7,7 +8,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
   type ReactElement,
-  type ReactNode
+  type ReactNode,
+  type SetStateAction
 } from "react";
 import {
   ArrowClockwise,
@@ -48,7 +50,7 @@ import {
   XAxis,
   YAxis
 } from "recharts";
-import headroomLogo from "./assets/headroom-logo.svg";
+import appLogo from "./assets/tokentrim-logo.svg";
 import packageJson from "../package.json";
 import {
   displayAppUpdateNotes,
@@ -371,26 +373,26 @@ const addonCopy: Record<string, AddonCopy> = {
 
 const connectorSetupDetails: Record<string, string> = {
   claude_code:
-    "Sets ANTHROPIC_BASE_URL in ~/.claude/settings.json, and in terminals opened while Headroom runs. Claude Code turns off Remote Control behind a proxy, so Headroom adds a /remote-control command (/remote-control-headroom in VS Code) that restarts the session without Headroom.",
+    "Sets ANTHROPIC_BASE_URL in ~/.claude/settings.json, and in terminals opened while TokenTrim runs. Claude Code turns off Remote Control behind a proxy, so TokenTrim adds a /remote-control command (/remote-control-headroom in VS Code) that restarts the session without TokenTrim.",
   codex:
-    "Adds a Headroom provider to ~/.codex/config.toml, which the ChatGPT app, the IDE extension and the CLI share, plus an OPENAI_BASE_URL export in terminals opened while Headroom runs and a guard that warns if routing breaks. In the Codex CLI, run /hooks once to trust the guard.",
+    "Adds a TokenTrim provider to ~/.codex/config.toml, which the ChatGPT app, the IDE extension and the CLI share, plus an OPENAI_BASE_URL export in terminals opened while TokenTrim runs and a guard that warns if routing breaks. In the Codex CLI, run /hooks once to trust the guard.",
   grok_build:
     "Adds a proxy block to ~/.grok/config.toml and exports GROK_CLI_CHAT_PROXY_BASE_URL in your shell profile.",
   opencode:
-    "Points the anthropic and openai providers in OpenCode's global config (usually ~/.config/opencode/opencode.json) at Headroom and adds a plugin that routes the other providers through it too. Anthropic and OpenAI traffic is optimized; the rest passes through unchanged. A project's own opencode.json can override this."
+    "Points the anthropic and openai providers in OpenCode's global config (usually ~/.config/opencode/opencode.json) at TokenTrim and adds a plugin that routes the other providers through it too. Anthropic and OpenAI traffic is optimized; the rest passes through unchanged. A project's own opencode.json can override this."
 };
 
 // Claude Code run inside the Claude desktop app is the one Claude Code surface
-// Headroom cannot reach. Headroom routes Claude Code by pointing it at a local
+// TokenTrim cannot reach. TokenTrim routes Claude Code by pointing it at a local
 // proxy through your shell profile and ~/.claude/settings.json; Anthropic's
-// desktop app uses neither, so its requests never pass through Headroom.
+// desktop app uses neither, so its requests never pass through TokenTrim.
 //
 // The copy names Anthropic as the source of the limitation, because a user who
-// is not told whose constraint it is reasonably concludes Headroom is broken.
+// is not told whose constraint it is reasonably concludes TokenTrim is broken.
 // It stops at attributing the decision and does not speculate about why they
 // made it, which we do not know.
 const CLAUDE_DESKTOP_LIMITATION =
-  "Claude Code inside the Claude desktop app can't be optimized. Anthropic's app ignores your shell profile and ~/.claude/settings.json, so its requests never reach Headroom. Run Claude Code from a terminal or the VS Code or JetBrains extension instead.";
+  "Claude Code inside the Claude desktop app can't be optimized. Anthropic's app ignores your shell profile and ~/.claude/settings.json, so its requests never reach TokenTrim. Run Claude Code from a terminal or the VS Code or JetBrains extension instead.";
 
 const connectorSupportWarnings: Record<string, string> = {
   claude_code: CLAUDE_DESKTOP_LIMITATION
@@ -408,15 +410,15 @@ const connectorMonograms: Record<string, string> = {
 const connectorUnavailableReasons: Record<string, string> = {
   // A user whose only Claude Code is the one built into the Claude desktop app
   // lands here, because the CLI genuinely isn't installed. Say so, or they
-  // reasonably conclude Headroom is broken rather than inapplicable.
+  // reasonably conclude TokenTrim is broken rather than inapplicable.
   claude_code:
-    "Claude Code not found. Install the CLI and restart Headroom. Claude Code inside the Claude desktop app can't be optimized: Anthropic's app ignores the CLI's configuration.",
+    "Claude Code not found. Install the CLI and restart TokenTrim. Claude Code inside the Claude desktop app can't be optimized: Anthropic's app ignores the CLI's configuration.",
   codex:
     "Codex CLI not found. Codex in the ChatGPT app and the IDE extension still works.",
   grok_build:
-    "Grok Build not found. Install it and restart Headroom.",
+    "Grok Build not found. Install it and restart TokenTrim.",
   opencode:
-    "OpenCode not found. Install it and restart Headroom."
+    "OpenCode not found. Install it and restart TokenTrim."
 };
 
 // Grok routing: UA-classified in the intercept, forwarded to api.x.ai via
@@ -1001,16 +1003,16 @@ function OutputReductionChip({
           <p className="output-chip__pop-note">
             {allTimeFallback ? "No output samples in this period, so this is the all-time figure. " : ""}
             {longer
-              ? `No measured reduction yet: shaped replies were no shorter than those of a control group of unshaped conversations, so Headroom claims no output savings.${
+              ? `No measured reduction yet: shaped replies were no shorter than those of a control group of unshaped conversations, so TokenTrim claims no output savings.${
                   reduction.alongsideAddon ? ` ${reduction.alongsideAddon} runs in both groups.` : ""
                 }`
               : isMeasured && reduction.alongsideAddon
-              ? `Output tokens the model skipped because Headroom asked for shorter replies or less effort, on top of what ${reduction.alongsideAddon} saves. Measured against a control group of conversations Headroom leaves unshaped; ${reduction.alongsideAddon} runs in both.`
+              ? `Output tokens the model skipped because TokenTrim asked for shorter replies or less effort, on top of what ${reduction.alongsideAddon} saves. Measured against a control group of conversations TokenTrim leaves unshaped; ${reduction.alongsideAddon} runs in both.`
               : isMeasured
-              ? "Output tokens the model skipped because Headroom asked for shorter replies or less effort, measured against a control group of unshaped conversations."
+              ? "Output tokens the model skipped because TokenTrim asked for shorter replies or less effort, measured against a control group of unshaped conversations."
               : reduction.alongsideAddon
-              ? `Output tokens the model skipped because Headroom or ${reduction.alongsideAddon} asked for shorter replies. An estimate against a baseline learned from your past replies, so it includes what ${reduction.alongsideAddon} saves; Headroom's own share is measured once enough conversations run in its control group.`
-              : "Output tokens the model skipped because Headroom asked for shorter replies or less effort. An estimate against a baseline learned from your past replies."}
+              ? `Output tokens the model skipped because TokenTrim or ${reduction.alongsideAddon} asked for shorter replies. An estimate against a baseline learned from your past replies, so it includes what ${reduction.alongsideAddon} saves; TokenTrim's own share is measured once enough conversations run in its control group.`
+              : "Output tokens the model skipped because TokenTrim asked for shorter replies or less effort. An estimate against a baseline learned from your past replies."}
           </p>
         </div>
       ) : null}
@@ -1067,7 +1069,7 @@ function DailySavingsChart({
   // basis for the visible window -- saved tokens vs the input that newly
   // entered context (uncached + cache writes, locally sampled; see
   // newInputSavingsRate). The re-sent cached prefix stays out of the
-  // denominator entirely: Headroom never rewrites it, and pricing it in drove
+  // denominator entirely: TokenTrim never rewrites it, and pricing it in drove
   // this rate toward zero as sessions grew while compression of the input we
   // actually touch ran ~30%. Output shaping stays out of every percentage
   // (it keeps its own measured reduction chip).
@@ -1113,7 +1115,7 @@ function DailySavingsChart({
   // prices at the cache-read rate, since those tokens would have been cache
   // reads after the session's first request -- so this only visibly changes
   // the tokens bars. The provider cache is NOT a layer here either: it works
-  // with Headroom out of the path, so it is not a benefit of running Headroom.
+  // with TokenTrim out of the path, so it is not a benefit of running TokenTrim.
   // The live tray figure for today already sums the layers it knows, so it can
   // stand in for the bucket sum while today is still open.
   const liveToday = view === "day" && visibleDay >= today ? savingsToday : null;
@@ -1264,7 +1266,7 @@ function DailySavingsChart({
                         )
                       }
                     ]}
-                    note="Baseline is the new input sent to the provider (uncached or written to cache) plus what Headroom removed. Re-sent cached context is left out of both. Sampled while the app runs."
+                    note="Baseline is the new input sent to the provider (uncached or written to cache) plus what TokenTrim removed. Re-sent cached context is left out of both. Sampled while the app runs."
                   />
                 ) : windowBillable !== null ? (
                   // No sampled new-input coverage in this window: show the
@@ -1317,7 +1319,7 @@ function DailySavingsChart({
                     ]}
                     note={`Estimate vs the shaper's learned baseline, sampled while the app runs.${
                       outputReduction?.method === "measured"
-                        ? " The control-group rows compare with conversations Headroom leaves unshaped, 0% where shaped replies were no shorter."
+                        ? " The control-group rows compare with conversations TokenTrim leaves unshaped, 0% where shaped replies were no shorter."
                         : ""
                     }${
                       outputReduction?.alongsideAddon
@@ -1340,7 +1342,7 @@ function DailySavingsChart({
                     badge="rough estimate"
                     value={`${compactNumber(roughOutputTokens)} tokens`}
                     rows={[]}
-                    note="Tokens the model didn't have to write because Headroom asked for shorter replies. Rough: there isn't enough of your own usage yet to compare each reply with earlier replies of the same kind, so it is compared with the average length of your past replies. Becomes a percentage once there is."
+                    note="Tokens the model didn't have to write because TokenTrim asked for shorter replies. Rough: there isn't enough of your own usage yet to compare each reply with earlier replies of the same kind, so it is compared with the average length of your past replies. Becomes a percentage once there is."
                   />
                 ) : outputMeasuring && outputWarmup ? (
                   <WindowRateChip
@@ -1351,7 +1353,7 @@ function DailySavingsChart({
                     badge="first day"
                     value={`${outputWarmup.replies} of ${outputWarmup.target} replies`}
                     rows={[]}
-                    note={`To measure how much shorter Headroom makes your agent's replies, it first learns how long they usually are. It leaves your first ${outputWarmup.target} replies as they are, which is usually about a day of use. After that it asks for shorter replies and shows what that saves here. Conversations you start before then keep their normal length. Input savings are counted from the start.`}
+                    note={`To measure how much shorter TokenTrim makes your agent's replies, it first learns how long they usually are. It leaves your first ${outputWarmup.target} replies as they are, which is usually about a day of use. After that it asks for shorter replies and shows what that saves here. Conversations you start before then keep their normal length. Input savings are counted from the start.`}
                   />
                 ) : outputMeasuring ? (
                   <WindowRateChip
@@ -1362,7 +1364,7 @@ function DailySavingsChart({
                     badge="measuring"
                     value="Nothing yet"
                     rows={[]}
-                    note="Headroom is asking the model for shorter replies, but no output savings were recorded in this period. Input savings are counted separately."
+                    note="TokenTrim is asking the model for shorter replies, but no output savings were recorded in this period. Input savings are counted separately."
                   />
                 ) : null}
               </span>
@@ -1380,16 +1382,16 @@ function DailySavingsChart({
             >
               <defs>
                 <linearGradient id="actualUsdGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#c96a30" />
-                  <stop offset="100%" stopColor="#ED834E" />
+                  <stop offset="0%" stopColor="#d97706" />
+                  <stop offset="100%" stopColor="#f59e0b" />
                 </linearGradient>
                 <linearGradient id="savingsUsdGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#3a7f74" />
-                  <stop offset="100%" stopColor="#4F9E91" />
+                  <stop offset="0%" stopColor="#15803d" />
+                  <stop offset="100%" stopColor="#22c55e" />
                 </linearGradient>
                 <linearGradient id="actualTokensGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#c96a30" />
-                  <stop offset="100%" stopColor="#ED834E" />
+                  <stop offset="0%" stopColor="#d97706" />
+                  <stop offset="100%" stopColor="#f59e0b" />
                 </linearGradient>
                 {/* Saved-token golds are solid: the old translucent "ghost"
                     fills (20-35% opacity pale yellow) were invisible on the
@@ -1399,8 +1401,8 @@ function DailySavingsChart({
                     swatch (--saved-tokens) and the chip-dot tokens
                     (--chart-*-savings-tokens) in sync when changing it. */}
                 <linearGradient id="savingsTokensGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#746605" />
-                  <stop offset="100%" stopColor="#8f7d0b" />
+                  <stop offset="0%" stopColor="#ca8a04" />
+                  <stop offset="100%" stopColor="#eab308" />
                 </linearGradient>
                 {/* Output shaping sits on top of compression in the same hue
                     family, one shade lighter, so it reads as a second layer of
@@ -1408,12 +1410,12 @@ function DailySavingsChart({
                     tooltip swatches (--output-usd/--output-tokens) and the
                     chip-dot tokens (--chart-*-savings) in sync. */}
                 <linearGradient id="outputUsdGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#63b3a4" />
-                  <stop offset="100%" stopColor="#8CCCBE" />
+                  <stop offset="0%" stopColor="#14b8a6" />
+                  <stop offset="100%" stopColor="#5eead4" />
                 </linearGradient>
                 <linearGradient id="outputTokensGradient" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#95810c" />
-                  <stop offset="100%" stopColor="#aa9314" />
+                  <stop offset="0%" stopColor="#eab308" />
+                  <stop offset="100%" stopColor="#facc15" />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="2 8" vertical={false} />
@@ -1607,7 +1609,7 @@ function AddonCard({
   availableVersion?: string | null;
   /** Platform has no installable build: gray the card, drop the actions. */
   unavailableReason?: string | null;
-  /** Installed by the user outside Headroom: show it, but own none of it. */
+  /** Installed by the user outside TokenTrim: show it, but own none of it. */
   managedExternally?: boolean;
   /** Another enabled addon gives the agent overlapping instructions. */
   overlapNotice?: string | null;
@@ -1654,7 +1656,7 @@ function AddonCard({
           <p className="addon-card__notice">{unavailableReason}</p>
         ) : managedExternally ? (
           <p className="addon-card__notice">
-            You installed this yourself, so Headroom leaves it alone. Manage it with the
+            You installed this yourself, so TokenTrim leaves it alone. Manage it with the
             tool you installed it with.
           </p>
         ) : null}
@@ -1751,16 +1753,16 @@ function addonDisplayRank(id: string): number {
 function buildAddonRequestMailto(): string {
   const subject = "Addon request";
   const body =
-    "Which addon would you like to see in Headroom?\n\n\n" +
+    "Which addon would you like to see in TokenTrim?\n\n\n" +
     "What would it do for you / which tool does it wrap?\n\n\n";
   return `mailto:product@extraheadroom.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 function buildUpgradeIssueMailto(failure: RuntimeUpgradeFailure): string {
-  const subject = `Headroom update issue (${failure.targetHeadroomVersion}, ${failure.failurePhase})`;
+  const subject = `TokenTrim update issue (${failure.targetHeadroomVersion}, ${failure.failurePhase})`;
   const diagnosticLines = [
     `App version: ${failure.appVersion}`,
-    `Target Headroom: ${failure.targetHeadroomVersion}`,
+    `Target TokenTrim: ${failure.targetHeadroomVersion}`,
     failure.fallbackHeadroomVersion
       ? `Fallback running: ${failure.fallbackHeadroomVersion}`
       : null,
@@ -1806,7 +1808,14 @@ export default function App() {
   const [startupPercent, setStartupPercent] = useState(10);
   const [startupCopy, setStartupCopy] = useState("Opening launch window…");
   const [startupReady, setStartupReady] = useState(false);
-  const [activeView, setActiveView] = useState<TrayView>("home");
+  const [activeView, setActiveViewRaw] = useState<TrayView>("home");
+  // TokenTrim: no paid plans, sign-in or referrals — those views never open.
+  const setActiveView = useCallback((next: SetStateAction<TrayView>) => {
+    setActiveViewRaw((prev) => {
+      const view = typeof next === "function" ? next(prev) : next;
+      return view === "upgrade" || view === "upgradeAuth" || view === "invite" ? "home" : view;
+    });
+  }, []);
   const [pricingAudience, setPricingAudience] = useState<PricingAudience>("individual");
   // Monthly while the in-app intro runs (2026-10-26). This default is the
   // biggest lever on billing mix (annual 36% of new subscriptions under an
@@ -2068,7 +2077,7 @@ export default function App() {
   const mainWindowLastSeenDayRef = useRef(formatDayKey(new Date()));
   // Session uptime anchor for the setup-stall check. The tray webview is
   // created at app launch and stays alive while the window is hidden, so first
-  // render is a good stand-in for "when Headroom started running".
+  // render is a good stand-in for "when TokenTrim started running".
   const appStartedAtMsRef = useRef(Date.now());
   // Mirrors the account gate for the setup-stall closure: a signed-out or
   // unpaid user has zero savings by design, and both states already fire their
@@ -2322,8 +2331,8 @@ export default function App() {
     // advance the dedupe key once it actually showed, or a quiet-hours skip
     // would silently mark this tier as notified and suppress it for good.
     void fireUpsellNudge(
-      "Upgrade your Headroom plan",
-      `Your ${sourceLabel} usage needs the Headroom ${recommendedLabel} plan, above your current ${paidLabel} plan. Upgrade to keep unlimited optimization.`
+      "Upgrade your TokenTrim plan",
+      `Your ${sourceLabel} usage needs the TokenTrim ${recommendedLabel} plan, above your current ${paidLabel} plan. Upgrade to keep unlimited optimization.`
     ).then((fired) => {
       if (fired) window.localStorage.setItem(STORAGE_KEY, mismatch.recommendedTier);
     });
@@ -2382,7 +2391,7 @@ export default function App() {
         setLauncherStage(initialStage);
       }
 
-      updateStartup("runtime", 80, "Preparing Headroom runtime…");
+      updateStartup("runtime", 80, "Preparing TokenTrim runtime…");
       const [runtimeResult, pricingResult, launchFlagsResult] = await Promise.all([
         invoke<RuntimeStatus>("get_runtime_status").catch(() => null),
         invoke<HeadroomPricingStatus>("get_headroom_pricing_status").catch(() => null),
@@ -2416,7 +2425,7 @@ export default function App() {
           return;
         }
         setStartupPercent(100);
-        setStartupCopy("Headroom is ready.");
+        setStartupCopy("TokenTrim is ready.");
         setStartupReady(true);
       }, 120);
     };
@@ -2499,9 +2508,9 @@ export default function App() {
         // Always land on the install step after a bootstrap completes during
         // this session, regardless of launchExperience. The install step's
         // Continue button is gated on runtime.running, so it handles both the
-        // readiness wait and the "Headroom installation present" confirmation
+        // readiness wait and the "TokenTrim installation present" confirmation
         // for Resume users whose launch_count > 1 (e.g., they reinstalled the
-        // app without clearing ~/Library/Application Support/Headroom).
+        // app without clearing ~/Library/Application Support/TokenTrim).
         if (windowLabel === "launcher") {
           setLauncherStage("install");
         }
@@ -2629,7 +2638,7 @@ export default function App() {
             interceptOnlyVerify
               ? { text: "Waiting for setup traffic. Send a test message from your coding tool.", tone: "info" }
               : startupError
-              ? { text: `Headroom could not finish starting: ${startupError}`, tone: "error" }
+              ? { text: `TokenTrim could not finish starting: ${startupError}`, tone: "error" }
               : {
                   text: "Finishing setup. The first launch downloads models and can take a minute. Send your test message once this clears.",
                   tone: "info"
@@ -2667,7 +2676,7 @@ export default function App() {
         );
       } catch {
         if (active) {
-          setProxyVerificationHint({ text: "Waiting for Headroom proxy activity...", tone: "info" });
+          setProxyVerificationHint({ text: "Waiting for TokenTrim proxy activity...", tone: "info" });
         }
       }
     };
@@ -2681,7 +2690,7 @@ export default function App() {
   }, [windowLabel, launcherStage, interceptOnlyVerify]);
 
   // Live agent processes for the post-install restart rows: sessions
-  // started before setup keep their pre-Headroom environment, and naming them
+  // started before setup keep their pre-TokenTrim environment, and naming them
   // turns "restart each tool" from generic advice into a concrete instruction.
   // One ps/tasklist spawn per poll, so only while this stage is showing.
   useEffect(() => {
@@ -2865,7 +2874,7 @@ export default function App() {
     };
   }, [windowLabel]);
 
-  // Setup-stall watchdog: Headroom running for a long stretch with nothing
+  // Setup-stall watchdog: TokenTrim running for a long stretch with nothing
   // saved almost always means the hookup is incomplete, not that the user was
   // idle the whole time. Runs regardless of tray visibility (the other
   // dashboard pollers are focus-gated, so without this a broken install stays
@@ -2896,7 +2905,7 @@ export default function App() {
       // while paused/bypassed; failures are logged there, not surfaced here.
       void invoke("repair_client_setups").catch(() => undefined);
       // Then the case repair cannot see: an agent that ran while its config
-      // verified fine, yet nothing reached Headroom. Skipped behind the
+      // verified fine, yet nothing reached TokenTrim. Skipped behind the
       // account gate, which tears connections down on purpose. Rust throttles
       // the scan to once an hour and re-applies an enabled connection itself.
       if (!optimizationBlockedRef.current) {
@@ -2951,7 +2960,7 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh* only touch refs, setters and invoke, so a stale copy behaves the same
   }, [windowLabel, forcedSetupStall]);
 
-  // Keeps a slow poll while hidden: the "Headroom stopped running"
+  // Keeps a slow poll while hidden: the "TokenTrim stopped running"
   // notification only fires while the window is hidden.
   useEffect(() => {
     if (windowLabel !== "main") {
@@ -3352,7 +3361,7 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh* only touch refs, setters and invoke, so a stale copy behaves the same
   }, [activeView, startupReady, trayWindowFocused]);
 
-  // An unrouted finding stays on its Home badge until that agent's requests reach Headroom.
+  // An unrouted finding stays on its Home badge until that agent's requests reach TokenTrim.
   useEffect(() => {
     setUnroutedBadges((current) => pruneUnroutedBadges(current, connectors));
   }, [connectors]);
@@ -3503,7 +3512,7 @@ export default function App() {
   // "connected" — the request-count poller below is connector-agnostic.
   const anyConnectorEnabled = hasEnabledConnector(connectors);
 
-  // Which agents Headroom Learn should offer, driven by the enabled connectors.
+  // Which agents TokenTrim Learn should offer, driven by the enabled connectors.
   const claudeLearnEnabled = getClaudeConnector(connectors)?.enabled ?? false;
   const codexLearnEnabled = aggregateClientConnectors(connectors).some(
     (connector) => connector.clientId === "codex" && connector.enabled
@@ -3521,12 +3530,12 @@ export default function App() {
     Number(grokLearnEnabled);
   const learnBlurb =
     learnAgentCount > 1
-      ? "When an agent repeats a mistake, Headroom updates that agent's memory so it doesn't happen again."
+      ? "When an agent repeats a mistake, TokenTrim updates that agent's memory so it doesn't happen again."
       : codexLearnEnabled
-        ? "When Codex repeats a mistake, Headroom updates ~/.codex/AGENTS.md and instructions.md so it doesn't happen again."
+        ? "When Codex repeats a mistake, TokenTrim updates ~/.codex/AGENTS.md and instructions.md so it doesn't happen again."
         : opencodeLearnEnabled || grokLearnEnabled
-          ? "When your agent repeats a mistake, Headroom updates its memory so it doesn't happen again."
-          : "When Claude makes a mistake, Headroom updates the project's MEMORY.md so it doesn't happen again. It can also scan past sessions and add token-saving lessons to CLAUDE.local.md.";
+          ? "When your agent repeats a mistake, TokenTrim updates its memory so it doesn't happen again."
+          : "When Claude makes a mistake, TokenTrim updates the project's MEMORY.md so it doesn't happen again. It can also scan past sessions and add token-saving lessons to CLAUDE.local.md.";
   useEffect(() => {
     // connectors === [] means get_client_connectors hasn't returned yet (the
     // Rust side always lists every managed client). Don't treat that launch
@@ -3553,7 +3562,7 @@ export default function App() {
   }, [anyConnectorEnabled, connectors.length]);
 
   useEffect(() => {
-    // Pricing status hits the remote Headroom API. When the tray is focused,
+    // Pricing status hits the remote TokenTrim API. When the tray is focused,
     // poll at 60s so fresh subscription/trial state is visible on demand.
     // When hidden, slow to 10 min: still fast enough for trial-expiry and
     // urgent notifications to fire, while cutting hourly API traffic by
@@ -4021,7 +4030,7 @@ export default function App() {
 
     setAppUpdateBusy(true);
     if (!background) {
-      setAppUpdateStatusCopy("Checking for a new Headroom release…");
+      setAppUpdateStatusCopy("Checking for a new TokenTrim release…");
     }
 
     try {
@@ -4087,7 +4096,7 @@ export default function App() {
   }
 
   // After 5 days waiting: a notification now, and the update dialog on the
-  // user's next look at Headroom (a notification alone was easy to miss).
+  // user's next look at TokenTrim (a notification alone was easy to miss).
   async function promptIfUpdateStale(update: AvailableAppUpdate | null, staged: boolean) {
     if (await getCurrentWindow().isVisible().catch(() => false)) {
       return;
@@ -4220,7 +4229,7 @@ export default function App() {
       await refreshRuntimeStatus();
     } catch (error) {
       setResumeError(
-        describeInvokeError(error, "Could not restart Headroom.")
+        describeInvokeError(error, "Could not restart TokenTrim.")
       );
     } finally {
       setResuming(false);
@@ -4421,7 +4430,7 @@ export default function App() {
 
   async function handleInstallPrimaryAction() {
     // No checkout gate: the email-harvested trial user installs and uses
-    // Headroom directly. Upgrading happens later from the in-app upgrade sheet.
+    // TokenTrim directly. Upgrading happens later from the in-app upgrade sheet.
     await handleBootstrap();
   }
 
@@ -4433,10 +4442,10 @@ export default function App() {
       setHeadroomLearnStatus((current) => ({
         ...current,
         running: false,
-        summary: "Headroom Learn is unavailable on this platform.",
+        summary: "TokenTrim Learn is unavailable on this platform.",
         error:
           runtimeStatus.headroomLearnDisabledReason ??
-          "Headroom Learn is unavailable on this platform."
+          "TokenTrim Learn is unavailable on this platform."
       }));
       return;
     }
@@ -4658,7 +4667,7 @@ export default function App() {
       setAuthCode("");
       setAuthCodeRequestedFor(null);
       reportFunnelStep("email_code_verified");
-      setAuthFlowSuccess("Headroom account connected.");
+      setAuthFlowSuccess("TokenTrim account connected.");
       setPendingUpgradePlanId(null);
       // The launcher's sign-up gate renders its own sign-in inline; switching the
       // (hidden) main-window view would be meaningless there.
@@ -4722,7 +4731,7 @@ export default function App() {
   }, [windowLabel]);
 
   // The tray menu's "Invite friends" item shows the window, then asks for the
-  // Invite view; its "Quit Headroom" does the same for the quit confirm.
+  // Invite view; its "Quit TokenTrim" does the same for the quit confirm.
   useEffect(() => {
     const unlistenPromise = listen<string>("open-view", (event) => {
       if (event.payload === "invite") {
@@ -4774,11 +4783,11 @@ export default function App() {
       setPricingStatus(status);
       setAuthCode("");
       setAuthCodeRequestedFor(null);
-      setAuthFlowSuccess("Signed out of Headroom.");
+      setAuthFlowSuccess("Signed out of TokenTrim.");
       setPendingUpgradePlanId(null);
     } catch (error) {
       setAuthFlowError(
-        describeInvokeError(error, "Could not sign out of Headroom.")
+        describeInvokeError(error, "Could not sign out of TokenTrim.")
       );
     }
   }
@@ -4899,7 +4908,7 @@ export default function App() {
         });
         await openExternalLink(url);
         // Aggressive poll for the next 5 minutes so the moment Polar marks
-        // the subscription active we surface "Headroom is back online" without
+        // the subscription active we surface "TokenTrim is back online" without
         // making the user wait out the normal 60s pricing-refresh cadence.
         setCheckoutPollingDeadline(Date.now() + 5 * 60_000);
       } catch (error) {
@@ -5095,7 +5104,7 @@ export default function App() {
     }
 
     // Ask about open-at-login once, before the final screen: a user who
-    // reboots before reopening Headroom otherwise runs without it.
+    // reboots before reopening TokenTrim otherwise runs without it.
     const autostartOn = await invoke<boolean>("get_autostart_enabled").catch(() => false);
     setLauncherStage(autostartOn ? "post_install" : "autostart");
     setProxyVerificationHint(null);
@@ -5380,8 +5389,8 @@ export default function App() {
           <div className="modal-card runtime-upgrade-modal">
             <h3>
               {runtimeUpgradeProgress.toVersion
-                ? `Finishing Headroom update to ${runtimeUpgradeProgress.toVersion}…`
-                : "Finishing Headroom update…"}
+                ? `Finishing TokenTrim update to ${runtimeUpgradeProgress.toVersion}…`
+                : "Finishing TokenTrim update…"}
             </h3>
             <p className="runtime-upgrade-modal__sub">
               {runtimeUpgradeProgress.fromVersion
@@ -5412,7 +5421,7 @@ export default function App() {
             <strong>
               {upgradeFailure.failurePhase === "boot_validation"
                 ? `headroom-ai ${upgradeFailure.targetHeadroomVersion} installed but didn't start.`
-                : "Headroom update didn't finish."}
+                : "TokenTrim update didn't finish."}
             </strong>
             <span>
               {upgradeFailure.errorHint ??
@@ -5498,7 +5507,7 @@ export default function App() {
         {showUpgradeSuccess ? (
           <>
             <h1>
-              {`Headroom ${runtimeUpgradeProgress.toVersion ?? ""} is ready`}
+              {`TokenTrim ${runtimeUpgradeProgress.toVersion ?? ""} is ready`}
             </h1>
             <p className="launcher-install-notice">
               {runtimeUpgradeProgress.message}
@@ -5518,12 +5527,12 @@ export default function App() {
           <>
             <h1>
               {runtimeUpgradeProgress.toVersion
-                ? `Finishing Headroom ${runtimeUpgradeProgress.toVersion} update…`
-                : "Finishing Headroom update…"}
+                ? `Finishing TokenTrim ${runtimeUpgradeProgress.toVersion} update…`
+                : "Finishing TokenTrim update…"}
             </h1>
             <p className="launcher-install-notice">
               {runtimeUpgradeProgress.message ||
-                "Wrapping up the Headroom update."}
+                "Wrapping up the TokenTrim update."}
             </p>
             <div className="install-progress-shell">
               <div className="install-progress" aria-live="polite">
@@ -5542,7 +5551,7 @@ export default function App() {
         ) : upgradeFailure ? (
           <>
             <h1>
-              {`Headroom ${upgradeFailure.appVersion} couldn't finish updating`}
+              {`TokenTrim ${upgradeFailure.appVersion} couldn't finish updating`}
             </h1>
             <p className="launcher-install-notice">
               {upgradeFailure.errorHint ??
@@ -5609,9 +5618,9 @@ export default function App() {
     const stepProgress = Math.round(getStepProgress(bootstrapProgress) * 100);
     const renderPercent = animatedOverallPercent(bootstrapProgress);
     const installComplete = bootstrapProgress.complete || dashboard.bootstrapComplete;
-    // Why Headroom has not come up, once bootstrap is done: a 6767 bind hint or
+    // Why TokenTrim has not come up, once bootstrap is done: a 6767 bind hint or
     // the backend's start error (both clear on success). Without it this screen
-    // sat on a disabled "Starting Headroom" button forever with the cause unsaid.
+    // sat on a disabled "Starting TokenTrim" button forever with the cause unsaid.
     const startupDiagnosis = bootstrapProgress.running
       ? null
       : (runtimeStatus?.startupErrorHint ?? runtimeStatus?.startupError ?? null);
@@ -5650,7 +5659,7 @@ export default function App() {
       >
         <div>
         <h1>
-          Headroom cuts AI coding agents&apos; costs
+          TokenTrim cuts AI coding agents&apos; costs
            ~<span className="headline-highlight">50%</span> by trimming prompt bloat.
         </h1>
         <div className="intro-shell__agents" aria-label="Supported coding agents">
@@ -5696,8 +5705,8 @@ export default function App() {
               <>
                 <p className="launcher-install-notice">
                   {startupDiagnosis
-                    ? "Headroom can't start yet:"
-                    : "Starting Headroom for the first time (this can take 1-2 minutes)…"}
+                    ? "TokenTrim can't start yet:"
+                    : "Starting TokenTrim for the first time (this can take 1-2 minutes)…"}
                 </p>
                 {startupDiagnosis ? (
                   <p className="launcher-install-notice install-progress__error">
@@ -5709,12 +5718,12 @@ export default function App() {
                   disabled
                   type="button"
                 >
-                  Starting Headroom…
+                  Starting TokenTrim…
                 </button>
               </>
             ) : (
               <>
-                <p className="launcher-install-notice">Headroom installation present</p>
+                <p className="launcher-install-notice">TokenTrim installation present</p>
                 <button
                   className="primary-button primary-button--large primary-button--success launcher-step1-continue"
                   disabled={connectorsBusy}
@@ -5731,7 +5740,7 @@ export default function App() {
             {!bootstrapping && (
               <p className="install-pre-notice">
                 Takes 2-3 minutes to install all tools and configure your installed coding
-                agents to work with Headroom.
+                agents to work with TokenTrim.
               </p>
             )}
             <button
@@ -5741,10 +5750,10 @@ export default function App() {
               type="button"
             >
               {bootstrapping
-                ? "Installing Headroom…"
+                ? "Installing TokenTrim…"
                 : bootstrapProgress.failed
                   ? "Try again"
-                  : "Install Headroom"}
+                  : "Install TokenTrim"}
             </button>
           </>
         )}
@@ -5836,7 +5845,7 @@ export default function App() {
             {claudeDesktopInstalled ? (
               <>
                 <p className="install-progress__notice">
-                  <strong>Headroom does not work with the Claude Desktop app.</strong>{" "}
+                  <strong>TokenTrim does not work with the Claude Desktop app.</strong>{" "}
                   Due to design decisions by Anthropic, we are unable to apply our token saving logic.
                   Instead, please use Claude Code in VS Code.
                 </p>
@@ -5861,7 +5870,7 @@ export default function App() {
               </>
             ) : (
               <p>
-                Headroom saves tokens by routing an AI coding tool you already use
+                TokenTrim saves tokens by routing an AI coding tool you already use
                 through its local proxy, and no supported tool was found on this
                 machine. Install Claude Code or ChatGPT Codex, sign in and then check again.
               </p>
@@ -5914,7 +5923,7 @@ export default function App() {
             </p>
             {claudeDesktopInstalled ? null : (
               <p>
-                Note: unfortunately Headroom does not work with the Claude Desktop
+                Note: unfortunately TokenTrim does not work with the Claude Desktop
                 app due to design decisions by Anthropic.
               </p>
             )}
@@ -5970,7 +5979,7 @@ export default function App() {
       >
         <div className="post-install__lead">
           <h1>Connect your coding tools</h1>
-          <p>Toggle each tool to automatically route it through Headroom.</p>
+          <p>Toggle each tool to automatically route it through TokenTrim.</p>
           <div className="connector-list">
             {availableConnectors.map((connector) => {
               const unavailableReason = getConnectorUnavailableReason(connector);
@@ -6020,7 +6029,7 @@ export default function App() {
                     {openConnectorHelpId === connector.clientId ? (
                       <p className="connector-tooltip">
                         {connectorSetupDetails[connector.clientId] ??
-                          "Headroom applies local connector configuration."}
+                          "TokenTrim applies local connector configuration."}
                       </p>
                     ) : null}
                     {openConnectorWarningId === connector.clientId && supportWarning ? (
@@ -6150,20 +6159,20 @@ export default function App() {
         version={appSemver}
       >
         <div className="post-install__lead">
-          <h1>Keep Headroom running</h1>
+          <h1>Keep TokenTrim running</h1>
           <p>
-            Headroom only saves tokens while it is running. With this on, it opens by
+            TokenTrim only saves tokens while it is running. With this on, it opens by
             itself when you log in, so you never have to remember to reopen it.
           </p>
           <div className="connector-list">
             <article className="connector-item">
               <div>
-                <h3>Open Headroom at login</h3>
+                <h3>Open TokenTrim at login</h3>
               </div>
               <div className="connector-item__controls">
                 <button
                   aria-checked={openAtLoginChoice}
-                  aria-label="Open Headroom at login"
+                  aria-label="Open TokenTrim at login"
                   className={`connector-switch${openAtLoginChoice ? " is-on" : ""}`}
                   onClick={() => setOpenAtLoginChoice((current) => !current)}
                   role="switch"
@@ -6268,15 +6277,15 @@ export default function App() {
         version={appSemver}
       >
         <div className="post-install__lead">
-          <h1>Headroom is now running</h1>
+          <h1>TokenTrim is now running</h1>
           {awaitingFirstPrompt && !hasConnectedAgent ? (
             <div className="post-install__checklist">
               <p>
-                No coding agent is connected yet, so Headroom has nothing to optimize.
+                No coding agent is connected yet, so TokenTrim has nothing to optimize.
                 Install Claude Code or Codex, then connect it from the Back button here or
-                later from the Headroom window.
+                later from the TokenTrim window.
                 {claudeDesktopInstalled
-                  ? " Headroom does not work with the Claude Desktop app. Due to design decisions by Anthropic, we are unable to apply our token saving logic. Instead, please use Claude Code in VS Code."
+                  ? " TokenTrim does not work with the Claude Desktop app. Due to design decisions by Anthropic, we are unable to apply our token saving logic. Instead, please use Claude Code in VS Code."
                   : ""}
               </p>
               {claudeDesktopInstalled ? (
@@ -6297,7 +6306,7 @@ export default function App() {
           ) : awaitingFirstPrompt ? (
             <div className="post-install__checklist">
               <p>
-                In order to start using Headroom you first need to restart your AI Agents.
+                In order to start using TokenTrim you first need to restart your AI Agents.
                 Then ask them to "Say hi" or paste the prompt below to see savings appear.
               </p>
               {restartRows}
@@ -6335,7 +6344,7 @@ export default function App() {
               {restartRows}
               <p>
                 {dashboard.launchExperience === "first_run"
-                  ? "That prompt went through Headroom. Your first savings are in."
+                  ? "That prompt went through TokenTrim. Your first savings are in."
                   : "It will trim prompt bloat whenever you use a connected coding agent."}
               </p>
               <div className="post-install__metrics">
@@ -6380,7 +6389,7 @@ export default function App() {
           >
             Get started
           </button>
-          <p>Headroom stays active in your {navigator.userAgent.includes("Mac") ? "menu bar" : "system tray"} while you work.</p>
+          <p>TokenTrim stays active in your {navigator.userAgent.includes("Mac") ? "menu bar" : "system tray"} while you work.</p>
         </div>
       </LauncherShell>
     );
@@ -6399,7 +6408,7 @@ export default function App() {
   );
 
   const runtimeIssues: string[] = [];
-  // Headroom cannot read or save its own data folder: everything below may be
+  // TokenTrim cannot read or save its own data folder: everything below may be
   // a side effect of it (an unreadable setup reads as nothing connected), so
   // it leads. Every machine fault the backend classifies arrives here.
   const environmentIssues = runtimeStatus?.environmentIssues ?? [];
@@ -6456,7 +6465,7 @@ export default function App() {
   const headroomLearnSupported = runtimeStatus?.headroomLearnSupported !== false;
   const headroomLearnDisabledReason =
     runtimeStatus?.headroomLearnDisabledReason ??
-    "Headroom Learn is unavailable on this platform.";
+    "TokenTrim Learn is unavailable on this platform.";
 
   const calloutBanner = calloutBannerFor({
     runtimeStatus,
@@ -6484,7 +6493,7 @@ export default function App() {
     calloutBanner.title.length <= 110 || !primaryIssue
       ? calloutBanner.title
       : endSentence(
-          `${calloutBanner.tone === "disconnected" ? "Headroom is not hooked up right now" : "Headroom needs attention"}: ${primaryIssue.lead}`
+          `${calloutBanner.tone === "disconnected" ? "TokenTrim is not hooked up right now" : "TokenTrim needs attention"}: ${primaryIssue.lead}`
         );
   const tierMismatch = pricingStatus?.tierMismatch ?? null;
   // Products the clamp actually limits (per-product scope). Falls back to the
@@ -6740,20 +6749,20 @@ export default function App() {
     if (pricingBusy && !pricingStatus) {
       return {
         tone: "neutral" as const,
-        message: "Loading your Headroom access..."
+        message: "Loading your TokenTrim access..."
       };
     }
     if (!pricingStatus) {
       return {
         tone: "neutral" as const,
-        message: "Headroom pricing status is unavailable right now."
+        message: "TokenTrim pricing status is unavailable right now."
       };
     }
     if (!pricingStatus.authenticated) {
       if (!pricingStatus.localGraceActive) {
         return {
           tone: "expired" as const,
-          message: "Sign in to keep using Headroom.",
+          message: "Sign in to keep using TokenTrim.",
           actionLabel: "Sign in",
           onAction: openUpgradeAuthView
         };
@@ -6764,7 +6773,7 @@ export default function App() {
           : "72 hours";
       return {
         tone: "warning" as const,
-        message: `Sign in within ${hoursLabel} to keep using Headroom.`,
+        message: `Sign in within ${hoursLabel} to keep using TokenTrim.`,
         actionLabel: "Sign in",
         onAction: openUpgradeAuthView
       };
@@ -6774,13 +6783,13 @@ export default function App() {
         tone: "neutral" as const,
         message:
           pricingStatus.accountSyncError ??
-          "Headroom account connected. Syncing your trial and plan details..."
+          "TokenTrim account connected. Syncing your trial and plan details..."
       };
     }
     if (pricingStatus.account?.subscriptionActive) {
       return {
         tone: "healthy" as const,
-        message: `${subscriptionTierLabel(pricingStatus.account.subscriptionTier)} is active. Headroom can keep optimizing without limits.`
+        message: `${subscriptionTierLabel(pricingStatus.account.subscriptionTier)} is active. TokenTrim can keep optimizing without limits.`
       };
     }
     if (pricingStatus.account?.trialActive) {
@@ -6796,8 +6805,8 @@ export default function App() {
         message:
           (trialSavedLabel ? `${trialSavedLabel} ` : "") +
           (usageDaysLeft != null
-            ? `${usageDaysLeft} more day${usageDaysLeft === 1 ? "" : "s"} of use left in your trial. Upgrade to continue using Headroom without limits.`
-            : `${daysLabel} of trial to go. Upgrade to continue using Headroom without limits.`),
+            ? `${usageDaysLeft} more day${usageDaysLeft === 1 ? "" : "s"} of use left in your trial. Upgrade to continue using TokenTrim without limits.`
+            : `${daysLabel} of trial to go. Upgrade to continue using TokenTrim without limits.`),
         actionLabel: "Upgrade",
         onAction: () => void handleUpgradeAction(upgradeDefaultPlanId)
       };
@@ -6805,7 +6814,7 @@ export default function App() {
     const unsaved = unsavedWhileBlockedLabel(gatedBypassBytes, dashboard.dailySavings);
     return {
       tone: "expired" as const,
-      message: `Your trial has ended.${trialSavedLabel ? ` ${trialSavedLabel}` : ""}${unsaved ? ` ${unsaved}` : ""} Upgrade to keep Headroom optimizing your prompts.`,
+      message: `Your trial has ended.${trialSavedLabel ? ` ${trialSavedLabel}` : ""}${unsaved ? ` ${unsaved}` : ""} Upgrade to keep TokenTrim optimizing your prompts.`,
       actionLabel: "Upgrade",
       onAction: () => void handleUpgradeAction(upgradeDefaultPlanId)
     };
@@ -6934,7 +6943,7 @@ export default function App() {
         }
       >
         <div className="tray-sidebar__logo">
-          <img src={headroomLogo} alt="Headroom" />
+          <img src={appLogo} alt="TokenTrim" />
         </div>
         <nav className="tray-nav" aria-label="Tray navigation">
           {navItems.map((item) => (
@@ -6986,13 +6995,6 @@ export default function App() {
         </nav>
         <div className="tray-sidebar__footer">
           <button
-            className={`upgrade-pill${activeView === "upgrade" || activeView === "upgradeAuth" ? " is-active" : ""}`}
-            onMouseDown={() => setActiveView("upgrade")}
-            type="button"
-          >
-            Upgrade
-          </button>
-          <button
             className={`tray-nav__item${activeView === "settings" ? " is-active" : ""}`}
             onMouseDown={() => setActiveView("settings")}
             type="button"
@@ -7018,7 +7020,7 @@ export default function App() {
         {pricingStatus?.account?.paymentFailed ? (
           <section className="tier-mismatch-banner" role="status">
             <div className="tier-mismatch-banner__body">
-              <h2 className="tier-mismatch-banner__title">Your Headroom payment didn't go through</h2>
+              <h2 className="tier-mismatch-banner__title">Your TokenTrim payment didn't go through</h2>
               <p className="tier-mismatch-banner__message">
                 Your card was declined at renewal, so you're on the free plan for now. Update your card and the next retry brings your subscription back.
               </p>
@@ -7049,12 +7051,12 @@ export default function App() {
           >
             <div className="tier-mismatch-banner__body">
               <h2 className="tier-mismatch-banner__title">
-                {tierMismatch.clamped ? "Headroom is limiting your usage" : "Upgrade your Headroom plan"}
+                {tierMismatch.clamped ? "TokenTrim is limiting your usage" : "Upgrade your TokenTrim plan"}
               </h2>
               <p className="tier-mismatch-banner__message">
                 {tierMismatch.clamped
-                  ? `Your ${tierRecommendationSourceLabel(tierMismatch.recommendedSource)} usage needs Headroom ${upgradePlanIntentLabel(tierMismatch.recommendedTier)}, but you're on ${upgradePlanIntentLabel(tierMismatch.paidTier)}, so weekly limits ${meteredSinceLabel ? `have applied to ${clampScopeLabel} since ${meteredSinceLabel}` : `now apply to ${clampScopeLabel}`}. Upgrade${pricingStatus?.account?.upgradeAction === "appsumo" ? " on AppSumo" : ""} to remove them.`
-                  : `Your ${tierRecommendationSourceLabel(tierMismatch.recommendedSource)} usage needs Headroom ${upgradePlanIntentLabel(tierMismatch.recommendedTier)}, but you're on ${upgradePlanIntentLabel(tierMismatch.paidTier)}. Upgrade${pricingStatus?.account?.upgradeAction === "appsumo" ? " on AppSumo" : ""} to match.`}
+                  ? `Your ${tierRecommendationSourceLabel(tierMismatch.recommendedSource)} usage needs TokenTrim ${upgradePlanIntentLabel(tierMismatch.recommendedTier)}, but you're on ${upgradePlanIntentLabel(tierMismatch.paidTier)}, so weekly limits ${meteredSinceLabel ? `have applied to ${clampScopeLabel} since ${meteredSinceLabel}` : `now apply to ${clampScopeLabel}`}. Upgrade${pricingStatus?.account?.upgradeAction === "appsumo" ? " on AppSumo" : ""} to remove them.`
+                  : `Your ${tierRecommendationSourceLabel(tierMismatch.recommendedSource)} usage needs TokenTrim ${upgradePlanIntentLabel(tierMismatch.recommendedTier)}, but you're on ${upgradePlanIntentLabel(tierMismatch.paidTier)}. Upgrade${pricingStatus?.account?.upgradeAction === "appsumo" ? " on AppSumo" : ""} to match.`}
               </p>
               {upgradeActionError && upgradeActionBusy === null ? (
                 <p className="tier-mismatch-banner__error" role="status">
@@ -7175,7 +7177,7 @@ export default function App() {
                   </p>
                 ) : calloutBanner.tone === "healthy" &&
                   dashboard.lifetimeEstimatedTokensSaved < 1_000_000 ? (
-                  <p className="callout-banner__subtitle">Use your AI coding agents as normal, and check back later to see what Headroom is saving you.</p>
+                  <p className="callout-banner__subtitle">Use your AI coding agents as normal, and check back later to see what TokenTrim is saving you.</p>
                 ) : null}
                 {(calloutBanner.tone === "auto-paused" || calloutBanner.tone === "paused") && (
                   <div className="callout-banner__resume">
@@ -7390,7 +7392,7 @@ export default function App() {
                               Install the Claude Code CLI
                             </h2>
                             <p className="install-prompt__body">
-                              Headroom Learn uses the <code>claude</code> CLI to analyze
+                              TokenTrim Learn uses the <code>claude</code> CLI to analyze
                               your sessions.
                             </p>
                           </div>
@@ -7576,7 +7578,7 @@ export default function App() {
                                         : "Install the Codex CLI"}
                                     </h2>
                                     <p className="install-prompt__body">
-                                      Headroom Learn analyzes your Codex sessions with the{" "}
+                                      TokenTrim Learn analyzes your Codex sessions with the{" "}
                                       <code>codex</code> CLI on your ChatGPT subscription.
                                       {headroomLearnPrereq.codexCliAvailable
                                         ? " Sign in to continue."
@@ -8305,33 +8307,8 @@ export default function App() {
               <article className="soft-card panel-card settings-account-card">
                 <div className="settings-account-row">
                   <p className="settings-account-copy">
-                    Headroom account:{" "}
-                    {pricingStatus?.authenticated ? (
-                      <>
-                        {accountDisplayEmail} <em>({accountPlanName})</em>
-                      </>
-                    ) : (
-                      <em>not signed in</em>
-                    )}
+                    TokenTrim: <em>free &amp; unlimited, runs fully on this machine</em>
                   </p>
-                  {pricingStatus?.authenticated ? (
-                    <button
-                      className="secondary-button secondary-button--small"
-                      onClick={() => void handleSignOutHeadroomAccount()}
-                      type="button"
-                    >
-                      <SignOut size={16} weight="bold" />
-                      Sign out
-                    </button>
-                  ) : (
-                    <button
-                      className="secondary-button secondary-button--small"
-                      onClick={() => openUpgradeAuthView()}
-                      type="button"
-                    >
-                      Sign in
-                    </button>
-                  )}
                 </div>
                 {pricingStatus?.authenticated && authFlowError ? (
                   <p className="settings-account-notice">{authFlowError}</p>
@@ -8385,7 +8362,7 @@ export default function App() {
                             <div className="connector-tooltip">
                               <p>
                                 {connectorSetupDetails[connector.clientId] ??
-                                  "Headroom writes this tool's local configuration."}
+                                  "TokenTrim writes this tool's local configuration."}
                               </p>
                               {connector.enabled ? (
                                 <div className="connector-diagnostics">
@@ -8405,7 +8382,7 @@ export default function App() {
                                       {/* Gated: the backend is down on purpose. */}
                                       {!connector.verification.proxyReachable && !gated ? (
                                         <li className="is-waiting">
-                                          … Headroom proxy is not answering on 127.0.0.1:6767.
+                                          … TokenTrim proxy is not answering on 127.0.0.1:6767.
                                         </li>
                                       ) : null}
                                     </ul>
@@ -8484,7 +8461,7 @@ export default function App() {
                 <div className="runtime-status">
                   <div className="runtime-status__topline">
                     <span className="runtime-status__section-title">
-                      Headroom app ({appSemver})
+                      TokenTrim app ({appSemver})
                       {appUpdateConfig?.betaChannelEnabled ? (
                         <span className="runtime-status__channel-pill">beta channel</span>
                       ) : null}
@@ -8517,7 +8494,7 @@ export default function App() {
                   </div>
                   <div className="runtime-status__meta">
                     <span className="runtime-status__section-title">
-                      Headroom CLI ({headroomVersion})
+                      TokenTrim CLI ({headroomVersion})
                     </span>
                   </div>
                   <div className="runtime-status__grid runtime-status__grid--4">
@@ -8611,7 +8588,7 @@ export default function App() {
                   </div>
                   <div>
                     <p>
-                      Start Headroom when you log in.
+                      Start TokenTrim when you log in.
                     </p>
                   </div>
                   <div className="connector-item__controls">
@@ -8665,7 +8642,7 @@ export default function App() {
                   }}
                   type="button"
                 >
-                  Uninstall Headroom
+                  Uninstall TokenTrim
                 </button>
               </article>
 
@@ -8681,7 +8658,7 @@ export default function App() {
                 onClick={() => void handleQuit()}
                 type="button"
               >
-                Quit Headroom
+                Quit TokenTrim
               </button>
             </section>
           </div>
@@ -8742,18 +8719,18 @@ export default function App() {
             >
               <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                 <h3>How savings are calculated</h3>
-                <p>Headroom intercepts and prunes all inputs before sending them to Claude or ChatGPT Codex.</p>
+                <p>TokenTrim intercepts and prunes all inputs before sending them to Claude or ChatGPT Codex.</p>
                 <p>Savings = tokens removed &times; API token prices.</p>
                 {dashboard.savingsBreakdown ? (
                   <div className="savings-breakdown">
                     <div className="savings-breakdown__row">
-                      <span>Input compression (Headroom)</span>
+                      <span>Input compression (TokenTrim)</span>
                       <strong>{currency(dashboard.savingsBreakdown.compressionSavingsUsd)}</strong>
                     </div>
                     {dashboard.savingsBreakdown.outputSavingsUsd >= 0.005 ? (
                       <>
                         <div className="savings-breakdown__row">
-                          <span>Output shaping (Headroom)</span>
+                          <span>Output shaping (TokenTrim)</span>
                           <strong>{currency(dashboard.savingsBreakdown.outputSavingsUsd)}</strong>
                         </div>
                         {/* Lifetime figure, recomputed from the shaper's ledger
@@ -8774,14 +8751,14 @@ export default function App() {
                     {(dashboard.savingsBreakdown.toolSchemaTokensSaved ?? 0) > 0 ? (
                       <>
                         <div className="savings-breakdown__row">
-                          <span>Tool schemas deferred (Headroom)</span>
+                          <span>Tool schemas deferred (TokenTrim)</span>
                           <strong>{currency(dashboard.savingsBreakdown.toolSchemaSavingsUsd ?? 0)}</strong>
                         </div>
                         {/* Priced at the cache-read rate, not the input rate --
                             see tool_schema_savings_usd in state.rs. */}
                         <p className="savings-breakdown__note">
                           {compactNumber(dashboard.savingsBreakdown.toolSchemaTokensSaved ?? 0)} tokens
-                          of tool definitions Headroom kept out of your requests until they were
+                          of tool definitions TokenTrim kept out of your requests until they were
                           needed. These sit at the front of the cached prefix, so they are priced at
                           the provider's cache-read rate rather than the full input rate.
                         </p>
@@ -8828,7 +8805,7 @@ export default function App() {
                     <strong>{compactNumber(lifetimeInputTokensSaved)}</strong>
                   </div>
                   <p className="savings-breakdown__note">
-                    Tokens Headroom removed from your requests before they reached the model.
+                    Tokens TokenTrim removed from your requests before they reached the model.
                   </p>
                   {lifetimeOutputTokensSaved > 0 ? (
                     <>
@@ -8837,7 +8814,7 @@ export default function App() {
                         <strong>{compactNumber(lifetimeOutputTokensSaved)}</strong>
                       </div>
                       <p className="savings-breakdown__note">
-                        Tokens the model didn&apos;t have to write because Headroom asked for
+                        Tokens the model didn&apos;t have to write because TokenTrim asked for
                         shorter replies. An estimate against your past replies.
                       </p>
                     </>
@@ -8868,20 +8845,20 @@ export default function App() {
               }}
             >
               <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-                <h3>Uninstall Headroom?</h3>
+                <h3>Uninstall TokenTrim?</h3>
                 <p>This will:</p>
                 <ul className="api-key-guide">
                   <li>
-                    Restore the original routing config for every agent Headroom set
+                    Restore the original routing config for every agent TokenTrim set
                     up (Claude Code, ChatGPT Codex, Grok Build, OpenCode) and remove the export
                     block from your shell profile
                   </li>
                   <li>
-                    Remove Headroom's addons and MCP servers (ponytail, caveman, chisle, serena,
+                    Remove TokenTrim's addons and MCP servers (ponytail, caveman, chisle, serena,
                     context7, codebase-memory, MarkItDown)
                   </li>
                   <li>
-                    Delete Headroom's data: logs, caches, setup state, the Python runtime,
+                    Delete TokenTrim's data: logs, caches, setup state, the Python runtime,
                     and saved credentials
                   </li>
                   <li>Disable the login item</li>
@@ -8892,7 +8869,7 @@ export default function App() {
                   <code>ANTHROPIC_BASE_URL</code> until you restart them, or run{" "}
                   <code>unset ANTHROPIC_BASE_URL</code>.
                 </p>
-                <p>You can reinstall at any time by launching Headroom again.</p>
+                <p>You can reinstall at any time by launching TokenTrim again.</p>
                 {uninstallError ? (
                   <p className="install-progress__error">{uninstallError}</p>
                 ) : null}
@@ -9126,12 +9103,12 @@ export default function App() {
                 <h3>
                   {displayedUpdateInstalled
                     ? `Restart to finish updating to ${appUpdateAvailable.version}`
-                    : `Headroom ${appUpdateAvailable.version} is available`}
+                    : `TokenTrim ${appUpdateAvailable.version} is available`}
                 </h3>
                 <p>
                   {displayedUpdateInstalled
-                    ? "The new version has been installed. Restart Headroom when you're ready to switch over."
-                    : "Headroom found a new release in the background. Nothing will install until you confirm it here."}
+                    ? "The new version has been installed. Restart TokenTrim when you're ready to switch over."
+                    : "TokenTrim found a new release in the background. Nothing will install until you confirm it here."}
                 </p>
                 <ul className="api-key-guide">
                   <li>Current version: {appUpdateAvailable.currentVersion}</li>

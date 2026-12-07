@@ -38,8 +38,8 @@ const READ_ONLY_BUNDLE =
 // writable, so after a click this is the user declining the password prompt.
 const ADMIN_PROMPT_FAILED = /Failed to move the new app into place/;
 const ADMIN_PROMPT_COPY =
-  "Headroom needs an administrator password to replace itself in its folder. " +
-  "Install again and approve the password prompt, or ask an administrator to update Headroom.";
+  "TokenTrim needs an administrator password to replace itself in its folder. " +
+  "Install again and approve the password prompt, or ask an administrator to update TokenTrim.";
 
 // The Linux .deb counterpart: tauri-plugin-updater runs `dpkg -i` through
 // pkexec, then a zenity/kdialog password box, then bare `sudo`, and reports
@@ -56,7 +56,7 @@ const DISK_FULL = /No space left on device|\(os error (28|112)\)/;
 const DISK_FULL_COPY =
   "Could not install the update: the disk is full. Free up some space, then try again.";
 const PACKAGE_INSTALL_COPY =
-  "Headroom needs administrator rights to install this update, and the password prompt " +
+  "TokenTrim needs administrator rights to install this update, and the password prompt " +
   "was cancelled or could not be shown. Download the newest .deb from " +
   "https://extraheadroom.com/dl/linux_deb and install it over this one, or switch to the " +
   "AppImage (https://extraheadroom.com/dl/linux_appimage), which updates itself without a " +
@@ -272,7 +272,7 @@ function writeWaitingUpdate(record: WaitingUpdateRecord): void {
 // staged for restart: the idle applier needs 65 awake minutes without traffic,
 // which a machine that is busy whenever awake never gets (a Windows user sat
 // on 0.9.31 for 10 days, 2026-10-17). Returns true when it fired, so the
-// caller can open the update dialog for the user's next look at Headroom.
+// caller can open the update dialog for the user's next look at TokenTrim.
 export async function maybeFireStaleAppUpdateNotification(
   availableUpdate: AvailableAppUpdate | null,
   invokeFn: AppUpdateInvoker = invoke,
@@ -298,10 +298,10 @@ export async function maybeFireStaleAppUpdateNotification(
   const days = Math.floor(waitingDays);
   try {
     await invokeFn("show_notification", {
-      title: "Headroom update waiting",
+      title: "TokenTrim update waiting",
       body: staged
-        ? `Headroom ${availableUpdate.version} is installed and has been waiting ${days} days for a restart. Open Headroom to restart into it.`
-        : `Headroom ${availableUpdate.version} is ready, and ${onVersion} has had an update waiting for ${days} days. Open Headroom to install it.`,
+        ? `TokenTrim ${availableUpdate.version} is installed and has been waiting ${days} days for a restart. Open TokenTrim to restart into it.`
+        : `TokenTrim ${availableUpdate.version} is ready, and ${onVersion} has had an update waiting for ${days} days. Open TokenTrim to install it.`,
       action: "update",
     });
     writeWaitingUpdate({ ...record, notified: true });
@@ -315,7 +315,7 @@ export async function maybeFireStaleAppUpdateNotification(
 export function getAppUpdateInstallStatusCopy(
   availableUpdate: AvailableAppUpdate | null
 ): string | null {
-  return availableUpdate ? `Downloading Headroom ${availableUpdate.version}…` : null;
+  return availableUpdate ? `Downloading TokenTrim ${availableUpdate.version}…` : null;
 }
 
 export function formatAppUpdateProgressCopy(
@@ -323,16 +323,16 @@ export function formatAppUpdateProgressCopy(
   progress: AppUpdateProgress
 ): string {
   if (progress.phase === "installing") {
-    return `Installing Headroom ${version}…`;
+    return `Installing TokenTrim ${version}…`;
   }
 
   const downloadedMb = progress.downloaded / 1_000_000;
   if (progress.total && progress.total > 0) {
     const totalMb = progress.total / 1_000_000;
     const pct = Math.min(100, Math.round((progress.downloaded / progress.total) * 100));
-    return `Downloading Headroom ${version}: ${downloadedMb.toFixed(1)} MB of ${totalMb.toFixed(1)} MB (${pct}%)…`;
+    return `Downloading TokenTrim ${version}: ${downloadedMb.toFixed(1)} MB of ${totalMb.toFixed(1)} MB (${pct}%)…`;
   }
-  return `Downloading Headroom ${version}: ${downloadedMb.toFixed(1)} MB…`;
+  return `Downloading TokenTrim ${version}: ${downloadedMb.toFixed(1)} MB…`;
 }
 
 export async function runAppUpdateInstall({
@@ -394,7 +394,7 @@ export async function runAppUpdateInstall({
     return {
       stagedVersion: availableUpdate.version,
       ...(quiet ? {} : { showDialog: true }),
-      statusCopy: `Headroom ${availableUpdate.version} is installed and ready to restart.`,
+      statusCopy: `TokenTrim ${availableUpdate.version} is installed and ready to restart.`,
     };
   } catch (error) {
     // The download runs inside `install`, so a dropped connection surfaces here

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="TokenTrim">
+  <defs>
+    <linearGradient id="tt-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#020617"/></linearGradient>
+    <linearGradient id="tt-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#tt-bg)"/>
+  <rect x="220" y="242" width="584" height="132" rx="66" fill="#334155"/>
+  <rect x="220" y="446" width="584" height="132" rx="66" fill="#334155"/>
+  <rect x="220" y="650" width="584" height="132" rx="66" fill="#334155"/>
+  <rect x="220" y="242" width="584" height="132" rx="66" fill="url(#tt-g)"/>
+  <rect x="220" y="446" width="420" height="132" rx="66" fill="url(#tt-g)"/>
+  <rect x="220" y="650" width="256" height="132" rx="66" fill="url(#tt-g)"/>
+  <line x1="666" y1="250" x2="666" y2="774" stroke="#f8fafc" stroke-width="14" stroke-linecap="round" stroke-dasharray="26 44"/>
+</svg>

@@ -25,7 +25,7 @@ export function buildBootstrapInvokeFailureReport(error: unknown): BootstrapFail
   return {
     source: "invoke_error",
     phase: "command_dispatch",
-    message: describeInvokeError(error, "Could not start Headroom install."),
+    message: describeInvokeError(error, "Could not start TokenTrim install."),
     currentStep: "Install failed",
     overallPercent: 1,
     currentStepEtaSeconds: 0,

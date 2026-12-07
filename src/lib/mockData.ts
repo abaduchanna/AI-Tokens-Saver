@@ -23,7 +23,7 @@ export const mockDashboard: DashboardState = {
   tools: [
     {
       id: "headroom",
-      name: "Headroom",
+      name: "TokenTrim",
       description: "Mandatory prompt compaction stage for coding-focused calls.",
       runtime: "python",
       required: true,

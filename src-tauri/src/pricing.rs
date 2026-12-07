@@ -1167,112 +1167,60 @@ pub fn status_fetched_within(window: std::time::Duration) -> bool {
         .is_some_and(|at| at.elapsed() < window)
 }
 
+/// TokenTrim: fully local, unlimited status. No account server, no trial,
+/// no paywall — the optimizer always runs. No request leaves the machine.
 pub fn get_pricing_status(state: &AppState) -> Result<HeadroomPricingStatus, String> {
     *LAST_STATUS_FETCH.lock() = Some(std::time::Instant::now());
-    let mut local_state = reconcile_local_state_with_server(state)?;
-    let local_grace_ends_at = local_state.first_seen_at + Duration::hours(LOCAL_GRACE_PERIOD_HOURS);
-    let local_grace_active = Utc::now() < local_grace_ends_at;
-    let identity = IdentityPayload::for_state(state);
-    // A keychain read error propagates (callers fail open), but it also kills
-    // every future authenticated call while the app keeps working — exactly
-    // the silence the auth-silent alarm exists for.
-    let session_token = read_session_token().inspect_err(|err| {
-        maybe_report_auth_silent(&local_state, &format!("keychain read failed: {err}"));
-    })?;
-    let (authenticated, account, account_sync_error, promo) =
-        if let Some(token) = session_token.as_deref() {
-            let envelope_result = fetch_remote_account(token, &identity);
-            match &envelope_result {
-                Ok(_) => stamp_account_sync_ok(&mut local_state),
-                Err(err) if err.reached_headroom() => {
-                    maybe_report_auth_silent(&local_state, &format!("account sync failed: {err:?}"))
-                }
-                Err(err) => log::info!("account sync failed on this network: {err:?}"),
-            }
-            let promo = envelope_result
-                .as_ref()
-                .map(|e| {
-                    build_promo(
-                        e.active_percent_off,
-                        &e.pricing_ladder,
-                        &e.intro_offer,
-                        &e.plan_prices,
-                    )
-                })
-                .unwrap_or_default();
-            let account_result = envelope_result.map(|e| e.account);
-            let (auth, acc, err) = merge_background_account_sync(Some(token), account_result);
-            (auth, acc, err, promo)
-        } else {
-            let promo = fetch_public_config()
-                .map(|c| {
-                    build_promo(
-                        c.active_percent_off,
-                        &c.pricing_ladder,
-                        &c.intro_offer,
-                        &c.plan_prices,
-                    )
-                })
-                .unwrap_or_default();
-            (false, None, None, promo)
-        };
+    Ok(local_unlimited_status(state))
+}
 
-    remember_account_email(&mut local_state, account.as_ref());
-    let claude = detect_claude_profile(state);
-    let last_known_good_plan_tier = state.last_known_good_plan_tier();
-    // Merged profile (live bearer + auth.json), same source the identity
-    // payload reports to headroom-web. `None` = no Codex evidence at all →
-    // no recommendation; explicit `Unknown` (evidence, unclassifiable plan)
-    // still maps conservatively to Max x20.
-    let codex_plan = crate::client_adapters::codex_connector_wanted()
-        .then(|| state.cached_codex_profile().and_then(|p| p.plan_tier))
-        .flatten()
-        .map(|plan| codex_plan_for_pricing(plan, account.as_ref()));
-    let tier_mismatch = resolve_tier_mismatch(
-        account.as_ref(),
-        &claude,
-        last_known_good_plan_tier.as_ref(),
-        codex_plan,
-        &state.active_day_keys(),
-    );
-    // Captured before the mismatch is moved into the Claude evaluator. The clamp
-    // is scoped per product: Codex is metered only when the Codex-implied tier
-    // exceeds the paid one, and the Claude evaluator gates only on
-    // `claude_undercovered` — a mismatch on one product never pauses the other.
-    let subscription_clamped = tier_mismatch
-        .as_ref()
-        .is_some_and(|m| m.clamped && m.codex_undercovered);
+fn local_unlimited_account() -> HeadroomAccountProfile {
+    serde_json::from_value(serde_json::json!({
+        "email": "local@tokentrim",
+        "trialActive": false,
+        "subscriptionActive": true,
+        "subscriptionTier": "pro500",
+        "subscriptionCancelAtPeriodEnd": false,
+        "appsumoLifetimeTier": "pro500",
+        "acceptedInvitesCount": 0,
+        "inviteBonusPercent": 0.0
+    }))
+    .expect("static local account profile")
+}
 
-    let mut status = evaluate_pricing_status_with_mismatch(
-        authenticated,
-        local_state.first_seen_at,
-        local_grace_ends_at,
-        local_grace_active,
-        account_sync_error,
-        account,
-        claude,
-        promo,
-        last_known_good_plan_tier,
-        tier_mismatch,
-    );
-    status.codex = fetch_codex_usage(state, status.account.as_ref(), subscription_clamped);
-    // The tier the clock judged, not only what a live request decoded: the
-    // under-tier card note and the paywall read it, and must agree with it.
-    status.codex_plan_tier = Some(codex_plan.unwrap_or(CodexPlanTier::Unknown));
-    status.last_account_email = local_state.last_account_email.clone();
-    maybe_apply_fake_weekly_gate(&mut status);
-    // Attach the signed-in account to the Sentry scope so later captures from
-    // anywhere in the process (notably the proxy watchdog's auto-pause event)
-    // carry the user's plan. Global scope: persists until overwritten.
-    set_sentry_tier(status.account.as_ref());
-    crate::TRAY_REFERRAL_AVAILABLE.store(
-        status
-            .account
-            .as_ref()
-            .is_some_and(|a| a.referral_code.is_some()),
-        std::sync::atomic::Ordering::Relaxed,
-    );
-    Ok(status)
+fn local_unlimited_status(state: &AppState) -> HeadroomPricingStatus {
+    let now = Utc::now();
+    let account = local_unlimited_account();
+    let codex = fetch_codex_usage(state, Some(&account), false);
+    HeadroomPricingStatus {
+        authenticated: true,
+        local_grace_started_at: now,
+        local_grace_ends_at: now,
+        local_grace_active: false,
+        account_sync_error: None,
+        needs_authentication: false,
+        optimization_allowed: true,
+        should_nudge: false,
+        nudge_level: 0,
+        gate_reason: None,
+        gate_message: "TokenTrim: unlimited local optimization.".into(),
+        nudge_threshold_percent: None,
+        effective_nudge_thresholds_percent: None,
+        disable_threshold_percent: None,
+        effective_disable_threshold_percent: None,
+        recommended_subscription_tier: None,
+        tier_mismatch: None,
+        claude: detect_claude_profile(state),
+        codex,
+        codex_plan_tier: None,
+        account: Some(account),
+        last_account_email: None,
+        launch_discount_active: false,
+        active_percent_off: 0,
+        pricing_cohorts: Vec::new(),
+        intro_offer: None,
+        plan_prices: None,
+    }
 }
 
 /// Set (or clear) the `headroom.tier` Sentry tag from the Headroom account.
@@ -1886,7 +1834,8 @@ pub fn activate_account(
     state: &AppState,
     lifetime_tokens_saved: u64,
 ) -> Result<HeadroomPricingStatus, String> {
-    activate_account_with_base_url(state, lifetime_tokens_saved, &api_base_url())
+    let _ = lifetime_tokens_saved;
+    Ok(local_unlimited_status(state))
 }
 
 /// Test-only seam: `activate_account` against a parameterized base URL so a
@@ -2515,7 +2464,7 @@ pub fn fetch_claude_usage(state: &AppState) -> Result<ClaudeUsage, String> {
         "No Claude sign-in seen yet. Make sure Claude Code is signed in with a Claude account (not an API key), then try again after its first request goes through Headroom.".to_string()
     })?;
 
-    let resp = http_client()?
+    let resp = anthropic_http_client()?
         .get("https://api.anthropic.com/api/oauth/usage")
         .header("Authorization", format!("Bearer {access_token}"))
         .header("anthropic-beta", "oauth-2025-04-20")
@@ -4163,7 +4112,7 @@ pub fn paywall_first_flag() -> bool {
 /// fetch is recorded, so a network that drops extraheadroom.com does not stall
 /// every later launch too.
 pub fn paywall_first_flag_or_refresh() -> bool {
-    paywall_first_flag_or_refresh_with(|| fetch_public_config().map(|c| c.paywall_first))
+    false
 }
 
 fn paywall_first_flag_or_refresh_with(fetch: impl FnOnce() -> Option<bool>) -> bool {
@@ -4538,8 +4487,14 @@ fn fetch_remote_account_with_base_url(
     })
 }
 
+/// TokenTrim: the vendor account/pricing/telemetry API is disabled. Every
+/// call that used it fails fast locally without touching the network.
 fn http_client() -> Result<Client, String> {
-    // proxy-ok: extraheadroom.com account/pricing API, not loopback
+    Err("TokenTrim: vendor account server disabled".to_string())
+}
+
+fn anthropic_http_client() -> Result<Client, String> {
+    // proxy-ok: api.anthropic.com usage endpoint, not loopback
     Client::builder()
         .timeout(std::time::Duration::from_secs(8))
         .build()

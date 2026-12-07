@@ -55,7 +55,7 @@ export function subscriptionTierLabel(tier?: HeadroomSubscriptionTier | null) {
     case "pro500":
       return "Pro 500";
     default:
-      return "No paid Headroom plan";
+      return "No paid TokenTrim plan";
   }
 }
 

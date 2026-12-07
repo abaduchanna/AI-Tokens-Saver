@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { openLinkFromClick } from "../lib/externalLink";
 
-import headroomLogo from "../assets/headroom-logo.svg";
+import appLogo from "../assets/tokentrim-logo.svg";
 
 export interface TermsGateProps {
   /// The terms version the user is accepting (DashboardState.requiredTermsVersion).
@@ -58,14 +58,14 @@ export function TermsGate({
       aria-labelledby="terms-gate-title"
     >
       <div className="terms-gate__panel">
-        <img className="terms-gate__logo" src={headroomLogo} alt="" aria-hidden="true" />
+        <img className="terms-gate__logo" src={appLogo} alt="" aria-hidden="true" />
         <h1 id="terms-gate-title" className="terms-gate__title">
           {signInPresentation ? "Sign in" : "Terms of Service"}
         </h1>
         {!signInPresentation && (
           <p className="terms-gate__copy">
             Please review and accept our Terms of Service to continue using
-            Headroom.
+            TokenTrim.
           </p>
         )}
         {authSection}

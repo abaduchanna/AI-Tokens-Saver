@@ -19,7 +19,7 @@ export interface ManagedTool {
   /** Set when this platform has no installable build. The card grays out and
    *  shows this sentence instead of an Install button that only ever errors. */
   unavailableReason?: string | null;
-  /** Plugin the user installed via the host CLI, not Headroom: no actions. */
+  /** Plugin the user installed via the host CLI, not TokenTrim: no actions. */
   managedExternally?: boolean;
 }
 
@@ -73,9 +73,9 @@ export interface DailySavingsPoint {
   // layer existed, or that came from the local tracker.
   outputSavingsUsd?: number;
   outputTokensSaved?: number;
-  // Tool-schema deferral, priced at the cache-read rate. Real Headroom-caused
-  // saving (those definitions are re-sent every request unless Headroom defers
-  // them), unlike the provider cache which works with Headroom out of the path.
+  // Tool-schema deferral, priced at the cache-read rate. Real TokenTrim-caused
+  // saving (those definitions are re-sent every request unless TokenTrim defers
+  // them), unlike the provider cache which works with TokenTrim out of the path.
   // Zero for every bucket before per-bucket sampling began (2026-09-02): the
   // backend only exposed a lifetime total, so there is nothing to backfill.
   toolSchemaSavingsUsd?: number;
@@ -129,7 +129,7 @@ export interface OutputReduction {
 
 // Lifetime savings decomposition behind the headline card. cacheSavingsUsd is
 // the provider cache discount earned by the client's own prompt caching --
-// shown as its own labelled row, never summed into Headroom's savings.
+// shown as its own labelled row, never summed into TokenTrim's savings.
 export interface SavingsBreakdown {
   compressionSavingsUsd: number;
   outputSavingsUsd: number;
@@ -300,11 +300,11 @@ export interface ClientConnectorStatus {
   verified: boolean;
   lastConfiguredAt?: string | null;
   verification?: ClientSetupVerification | null;
-  /** Requests that reached Headroom from this client today and yesterday. */
+  /** Requests that reached TokenTrim from this client today and yesterday. */
   requestsSinceYesterday?: number;
 }
 
-/// An agent that ran on this machine while Headroom saw nothing from it
+/// An agent that ran on this machine while TokenTrim saw nothing from it
 /// (Rust `detect_unrouted_clients`).
 export interface UnroutedClient {
   clientId: string;
@@ -346,8 +346,8 @@ export interface RuntimeStatus {
   headroomLearnDisabledReason?: string | null;
   startupError?: string | null;
   startupErrorHint?: string | null;
-  /** True while the intercept cannot bind port 6767 and no other Headroom
-   *  instance holds it, so no client can reach Headroom at all. */
+  /** True while the intercept cannot bind port 6767 and no other TokenTrim
+   *  instance holds it, so no client can reach TokenTrim at all. */
   interceptBindFailed?: boolean;
   /** Prose hint while the backend is failing certificate verification against
    *  the provider (TLS-inspecting network); cleared once the failures age out. */
@@ -355,7 +355,7 @@ export interface RuntimeStatus {
   /** Prose hint while a traffic filter (AdGuard, antivirus web protection) is
    *  resetting connections to port 6767; cleared once the resets age out. */
   localConnectionFilterHint?: string | null;
-  /** Prose, one per machine fault on Headroom's own data folder (blocked,
+  /** Prose, one per machine fault on TokenTrim's own data folder (blocked,
    *  read-only, full disk); empty once access works again. */
   environmentIssues?: string[];
   runtimeUpgradeFailure?: RuntimeUpgradeFailure | null;

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
-/// On/off for Headroom's per-conversation savings in Claude Code: the line under
+/// On/off for TokenTrim's per-conversation savings in Claude Code: the line under
 /// the terminal prompt, and the status bar item in VS Code and Cursor (whose
-/// Claude Code panel shows no status line). On by default; Headroom never
+/// Claude Code panel shows no status line). On by default; TokenTrim never
 /// replaces a terminal status line the user set up themselves.
 export function ClaudeStatuslinePanel() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -38,7 +38,7 @@ export function ClaudeStatuslinePanel() {
         <div>
           <h3>Claude Code status line</h3>
           <p className="panel-card__subtitle">
-            Show Headroom's savings per conversation, or that Headroom is off, under the prompt in
+            Show TokenTrim's savings per conversation, or that TokenTrim is off, under the prompt in
             the terminal and in the VS Code and Cursor status bar. Skipped in the terminal if you have
             your own status line.
           </p>

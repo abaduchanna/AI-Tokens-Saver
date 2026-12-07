@@ -1,159 +1,93 @@
+/* ═══ TokenTrim design system ═══
+   Dark-first developer utility: slate surfaces, emerald "saved" accent,
+   amber warnings, high-contrast text (all pairs >= 4.5:1 on --surface-app). */
 :root {
   font-family: var(--font-sans);
-  color: #241f1d;
+  color: var(--text-primary);
   background: var(--surface-app);
-  color-scheme: light dark;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Type families — use these, never a raw font stack. Mono is for numbers,
-     code, paths, and log output only; UI labels stay in sans. */
-  --font-sans:    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Cantarell, "Noto Sans", "Helvetica Neue", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Cantarell, "Noto Sans", "Helvetica Neue", sans-serif;
-  --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-sans: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --font-display: "IBM Plex Sans", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
 
-  /* Type scale */
-  --text-xxs:  0.69rem;   /* ~11px — tiny labels, nav text, upgrade pills */
-  --text-xs:   0.75rem;   /* ~12px — secondary labels, badges, list items */
-  --text-sm:   0.82rem;   /* ~13px — body text, card paragraphs */
-  --text-base: 0.94rem;   /* ~15px — primary content text, card headings */
-  --text-md:   1rem;      /*  16px — buttons, section headings, loading copy */
-  --text-lg:   1.1rem;    /* ~18px — panel headings, callout titles */
+  --text-xxs: 0.69rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.82rem;
+  --text-base: 0.94rem;
+  --text-md: 1rem;
+  --text-lg: 1.1rem;
 
-  /* ─── Theme tokens (light) ─── */
-  /* Use these in component CSS instead of raw hex/rgba so dark mode tracks
-     automatically. Dark overrides live in the @media block below. */
+  /* Surfaces */
+  --surface-app: transparent;
+  --surface-raised: rgba(30, 41, 59, 0.72);
+  --surface-sunken: rgba(2, 6, 23, 0.35);
+  --surface-overlay: rgba(30, 41, 59, 0.96);
+  --surface-popover: #1b2336;
+  --surface-sidebar: rgba(15, 23, 42, 0.6);
+  --surface-tint-warm: rgba(34, 197, 94, 0.06);
 
-  /* Surfaces (stacked depth) */
-  --surface-app:        transparent;
-  --surface-raised:     rgba(255, 255, 255, 0.55);
-  --surface-sunken:     rgba(36, 31, 29, 0.04);
-  --surface-overlay:    rgba(255, 255, 255, 0.96);
-  /* Fully opaque floating layer: chip popovers render over the busy history
-     chart, where any glass surface reads as noise. */
-  --surface-popover:    #ffffff;
-  --surface-sidebar:    rgba(255, 255, 255, 0.7);
-  --surface-tint-warm:  #FAF3E9;
-
-  /* Borders / dividers */
-  --border-subtle:      rgba(36, 31, 29, 0.08);
-  --border-default:     rgba(36, 31, 29, 0.12);
-  --border-strong:      rgba(36, 31, 29, 0.16);
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-default: rgba(148, 163, 184, 0.2);
+  --border-strong: rgba(148, 163, 184, 0.32);
 
   /* Text */
-  --text-primary:       #241f1d;
-  --text-secondary:     #655c56;
-  --text-muted:         #7c7168;
-  --text-inverse:       #f2ede8;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
 
   /* Interactive fills */
-  --fill-hover:         rgba(36, 31, 29, 0.08);
-  --fill-active:        rgba(36, 31, 29, 0.12);
+  --fill-hover: rgba(148, 163, 184, 0.1);
+  --fill-active: rgba(148, 163, 184, 0.18);
 
-  /* Semantic accents */
-  --accent:             #4F9E91;
-  --accent-strong:      #5fa688;
-  --accent-tint:        rgba(79, 158, 145, 0.12);
-  --accent-tint-strong: rgba(79, 158, 145, 0.28);
-  /* Input- and output-savings bar segments (chart gradients are
-     theme-invariant), so the chip legend dots key to the exact segment hue.
-     Not --accent: dark mode lightens that past the output segment. */
-  --chart-input-savings:  #4F9E91;
-  --chart-output-savings: #63b3a4;
-  /* Tokens-mode segment golds (gradient midpoints in App.tsx), so the chip
-     legend dots match the bars in tokens view too. */
-  --chart-input-savings-tokens:  #837305;
-  --chart-output-savings-tokens: #a08a10;
-  --warning:            #cb8027;
-  --warning-tint:       rgba(203, 128, 39, 0.12);
-  --warning-text:       #8a5718;  /* --warning is too pale for small text on light surfaces */
-  --danger:             #c14b24;
-  --danger-tint:        rgba(193, 75, 36, 0.12);
-  /* Passing-check green. Same pair .connector-state.is-good has always used
-     in both modes, promoted to a token so text on a plain surface can reach
-     for it without re-inlining the hex. */
-  --success:            #1f4a36;
+  /* Accent: emerald = tokens saved */
+  --accent: #22c55e;
+  --accent-strong: #4ade80;
+  --accent-tint: rgba(34, 197, 94, 0.14);
+  --accent-tint-strong: rgba(34, 197, 94, 0.3);
+  --chart-input-savings: #22c55e;
+  --chart-output-savings: #2dd4bf;
+  --chart-input-savings-tokens: #eab308;
+  --chart-output-savings-tokens: #facc15;
+  --warning: #f59e0b;
+  --warning-tint: rgba(245, 158, 11, 0.16);
+  --warning-text: #fbbf24;
+  --danger: #ef4444;
+  --danger-tint: rgba(239, 68, 68, 0.16);
+  --success: #4ade80;
 
-  /* Activity feed badge accents — one hue per event kind */
-  --activity-train-strong:     #2a5e80;
-  --activity-train-tint:       rgba(56, 120, 160, 0.18);
-  --activity-learnings-strong: #3a4480;
-  --activity-learnings-tint:   rgba(76, 90, 160, 0.18);
-  --activity-tip-strong:       #0a5fc2;
-  --activity-tip-tint:         rgba(0, 122, 255, 0.14);
-  /* Unread dot (nav tab); the menu bar icon draws the same blue. */
-  --unread:                    #007aff;
+  --activity-train-strong:     #7dd3fc;
+  --activity-train-tint:       rgba(56, 189, 248, 0.18);
+  --activity-learnings-strong: #c4b5fd;
+  --activity-learnings-tint:   rgba(139, 92, 246, 0.2);
+  --activity-tip-strong:       #93c5fd;
+  --activity-tip-tint:         rgba(59, 130, 246, 0.2);
+  --unread:                    #38bdf8;
 
-  /* Chips / badges */
-  --chip-bg:            rgba(36, 31, 29, 0.08);
-  --chip-text:          #655c56;
+  --chip-bg:            rgba(148, 163, 184, 0.14);
+  --chip-text:          #cbd5e1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-app:        transparent;
-    --surface-raised:     rgba(255, 255, 255, 0.07);
-    --surface-sunken:     rgba(255, 255, 255, 0.04);
-    --surface-overlay:    rgba(255, 255, 255, 0.14);
-    --surface-popover:    #2e2a27;
-    --surface-sidebar:    rgba(255, 255, 255, 0.04);
-    --surface-tint-warm:  rgba(255, 255, 255, 0.04);
-
-    --border-subtle:      rgba(255, 255, 255, 0.08);
-    --border-default:     rgba(255, 255, 255, 0.12);
-    --border-strong:      rgba(255, 255, 255, 0.18);
-
-    --text-primary:       #f2ede8;
-    --text-secondary:     rgba(242, 237, 232, 0.75);
-    --text-muted:         rgba(242, 237, 232, 0.6);
-    --text-inverse:       #241f1d;
-
-    --fill-hover:         rgba(255, 255, 255, 0.08);
-    --fill-active:        rgba(255, 255, 255, 0.14);
-
-    --accent:             #6cbf9b;
-    --accent-strong:      #5fa688;
-    --accent-tint:        rgba(79, 158, 145, 0.2);
-    --accent-tint-strong: rgba(79, 158, 145, 0.3);
-    /* Same as light: the chart's segment gradients don't change in dark. */
-    --chart-input-savings:  #4F9E91;
-    --chart-output-savings: #63b3a4;
-    --chart-input-savings-tokens:  #837305;
-    --chart-output-savings-tokens: #a08a10;
-    --warning:            #e4a84a;
-    --warning-tint:       rgba(220, 143, 26, 0.2);
-    --warning-text:       #e4a84a;
-    --danger:             #e76d3d;
-    --danger-tint:        rgba(193, 75, 36, 0.2);
-    --success:            #6cbf9b;
-
-    --activity-train-strong:     #8ac0e0;
-    --activity-train-tint:       rgba(80, 150, 200, 0.22);
-    --activity-learnings-strong: #b0bce0;
-    --activity-learnings-tint:   rgba(130, 145, 210, 0.22);
-    --activity-tip-strong:       #7cb8ff;
-    --activity-tip-tint:         rgba(10, 132, 255, 0.24);
-    --unread:                    #0a84ff;
-
-    --chip-bg:            rgba(255, 255, 255, 0.1);
-    --chip-text:          rgba(242, 237, 232, 0.8);
-  }
-}
-
-/* macOS paints an NSVisualEffectView behind the webview, so --surface-app is
-   transparent and every surface token composites onto that vibrancy. Windows
-   and Linux have no such layer: without an opaque base the translucent tokens
-   composite onto the bare transparent window (black), which makes the whole UI
-   unreadable. main.tsx stamps data-vibrancy="none" on those platforms. */
+/* Windows/Linux have no vibrancy layer: paint an opaque slate base. */
 html[data-vibrancy="none"] {
-  --surface-app: #f1ece5;
+  --surface-app: #0f172a;
 }
 
-@media (prefers-color-scheme: dark) {
-  html[data-vibrancy="none"] {
-    --surface-app: #1c1917;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -317,7 +251,7 @@ select {
   align-items: center;
   border-radius: 999px;
   padding: 8px 12px;
-  background: linear-gradient(135deg, #bfdc10, #6cbf9b);
+  background: linear-gradient(135deg, #bfdc10, #4ade80);
   color: #1f221d;
   font-size: var(--text-xs);
   font-weight: 800;
@@ -349,7 +283,7 @@ select {
 }
 
 .client-picker__item {
-  border: 1px solid rgba(36, 31, 29, 0.13);
+  border: 1px solid rgba(148, 163, 184, 0.13);
   border-radius: 12px;
   background: rgba(247, 245, 242, 0.9);
   color: #2a2522;
@@ -526,7 +460,7 @@ select {
 }
 
 .primary-button--success {
-  background: linear-gradient(135deg, #bfdc10, #6cbf9b);
+  background: linear-gradient(135deg, #bfdc10, #4ade80);
   color: #1f231f;
   box-shadow: 0 14px 26px rgba(80, 128, 94, 0.28);
 }
@@ -647,14 +581,14 @@ select {
   top: 24px;
   right: 24px;
   animation: slow-spin 8s linear infinite;
-  filter: drop-shadow(0 8px 14px rgba(36, 31, 29, 0.16));
+  filter: drop-shadow(0 8px 14px rgba(148, 163, 184, 0.16));
 }
 
 .brand-logo {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 24px 36px rgba(36, 31, 29, 0.16));
+  filter: drop-shadow(0 24px 36px rgba(148, 163, 184, 0.16));
 }
 
 .brand-logo--launcher {
@@ -720,7 +654,7 @@ select {
 }
 
 .primary-button {
-  background: #4f8b75;
+  background: #16a34a;
   color: #fff;
   padding: 14px 20px;
 }
@@ -732,8 +666,8 @@ select {
 
 .secondary-button {
   background: #e8e2dc;
-  color: #26211f;
-  border: 1px solid rgba(36, 31, 29, 0.14);
+  color: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.14);
   padding: 12px 16px;
 }
 
@@ -863,10 +797,10 @@ select {
 }
 
 .upgrade-pill.is-active {
-  background: rgba(79, 158, 145, 0.16);
+  background: rgba(34, 197, 94, 0.16);
   color: #1f4f46;
-  border-color: rgba(79, 158, 145, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(79, 158, 145, 0.12);
+  border-color: rgba(34, 197, 94, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.12);
 }
 
 /* No full-item highlight — icon handles active/hover state */
@@ -887,16 +821,16 @@ select {
 
 .tray-nav__item:hover .tray-nav__icon {
   background: var(--fill-hover);
-  box-shadow: inset 0 0 0 1.5px rgba(36, 31, 29, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(148, 163, 184, 0.2);
 }
 
 .tray-nav__item.is-active .tray-nav__icon {
-  background: rgba(36, 31, 29, 0.13);
+  background: rgba(148, 163, 184, 0.13);
   box-shadow: none;
 }
 
 .tray-nav__item:hover.is-active .tray-nav__icon {
-  background: rgba(36, 31, 29, 0.16);
+  background: rgba(148, 163, 184, 0.16);
 }
 
 .tray-nav__icon-svg {
@@ -1026,7 +960,7 @@ select {
 .upgrade-billing-toggle__item.is-active {
   background: var(--surface-overlay);
   color: var(--text-primary);
-  box-shadow: 0 10px 20px rgba(36, 31, 29, 0.08);
+  box-shadow: 0 10px 20px rgba(148, 163, 184, 0.08);
 }
 
 .upgrade-billing-toggle__save {
@@ -1062,7 +996,7 @@ select {
 }
 
 .upgrade-plan-grid__toggle:hover {
-  color: #2b2521;
+  color: #1e293b;
 }
 
 .upgrade-plan-card {
@@ -1077,13 +1011,13 @@ select {
 }
 
 .upgrade-plan-card--featured {
-  border-color: rgba(79, 158, 145, 0.32);
+  border-color: rgba(34, 197, 94, 0.32);
   box-shadow: 0 4px 12px rgba(65, 111, 97, 0.12);
 }
 
 .upgrade-plan-card--active {
   background: linear-gradient(160deg, rgba(220, 244, 236, 0.7) 0%, rgba(240, 250, 245, 0.6) 100%);
-  border-color: rgba(79, 158, 145, 0.4);
+  border-color: rgba(34, 197, 94, 0.4);
 }
 
 .upgrade-plan-card__top,
@@ -1153,7 +1087,7 @@ select {
 }
 
 .upgrade-plan-card--featured .upgrade-plan-card__icon {
-  background: rgba(79, 158, 145, 0.18);
+  background: rgba(34, 197, 94, 0.18);
   color: #215247;
 }
 
@@ -1287,22 +1221,22 @@ select {
 }
 
 .primary-button.upgrade-plan-card__button {
-  background: #4f8b75;
+  background: #16a34a;
   color: #fff;
 }
 
 .secondary-button.upgrade-plan-card__button {
-  background: #f1ebe7;
-  color: #26211f;
-  border-color: rgba(36, 31, 29, 0.14);
+  background: #1e293b;
+  color: #0f172a;
+  border-color: rgba(148, 163, 184, 0.14);
 }
 
 .primary-button.upgrade-plan-card__button--free:not(.upgrade-plan-card__button--downgrade),
 .primary-button.upgrade-plan-card__button--free:not(.upgrade-plan-card__button--downgrade):hover,
 .primary-button.upgrade-plan-card__button--free:not(.upgrade-plan-card__button--downgrade):active {
-  background: #f1ebe7;
-  color: #26211f;
-  border-color: rgba(36, 31, 29, 0.14);
+  background: #1e293b;
+  color: #0f172a;
+  border-color: rgba(148, 163, 184, 0.14);
 }
 
 .upgrade-plan-card__button--downgrade {
@@ -1326,7 +1260,7 @@ select {
   width: 100%;
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid rgba(36, 31, 29, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.82);
   color: var(--text-primary);
@@ -1350,7 +1284,7 @@ select {
 }
 
 .upgrade-plan-card__contact-submit.is-ready {
-  background: #4f8b75;
+  background: #16a34a;
   color: #fff;
   border-color: transparent;
   cursor: pointer;
@@ -1390,7 +1324,7 @@ select {
   position: absolute;
   left: 0;
   top: 0;
-  color: #4F9E91;
+  color: #22c55e;
   font-weight: 700;
 }
 
@@ -1405,7 +1339,7 @@ select {
 }
 
 .pricing-status-card--healthy {
-  border-color: rgba(79, 158, 145, 0.28);
+  border-color: rgba(34, 197, 94, 0.28);
 }
 
 .pricing-status-card--trial {
@@ -1713,7 +1647,7 @@ select {
 }
 
 .upgrade-trial-callout--healthy {
-  border-color: rgba(79, 158, 145, 0.28);
+  border-color: rgba(34, 197, 94, 0.28);
   background: var(--accent-tint);
 }
 
@@ -1753,7 +1687,7 @@ select {
   border-radius: 12px;
   font-size: var(--text-xs);
   line-height: 1.1;
-  box-shadow: 0 8px 16px rgba(36, 31, 29, 0.12);
+  box-shadow: 0 8px 16px rgba(148, 163, 184, 0.12);
 }
 
 .callout-banner {
@@ -1776,7 +1710,7 @@ select {
 }
 
 .callout-banner--healthy {
-  background: #FAF3E9;
+  background: #1b2336;
 }
 
 .callout-banner--starting {
@@ -1807,14 +1741,14 @@ select {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #4F9E91;
-  box-shadow: 0 0 0 0 rgba(79, 158, 145, 0.5);
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
   animation: callout-dot-pulse 2.4s ease-in-out infinite;
 }
 
 .callout-banner__dot--healthy {
-  background: #4F9E91;
-  box-shadow: 0 0 0 0 rgba(79, 158, 145, 0.5);
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
 }
 
 .callout-banner__dot--starting {
@@ -1823,7 +1757,7 @@ select {
 }
 
 .callout-banner__dot--paused {
-  background: #ED834E;
+  background: #f59e0b;
   box-shadow: 0 0 0 0 rgba(237, 131, 78, 0.5);
   animation: none;
 }
@@ -1851,7 +1785,7 @@ select {
 }
 
 .callout-banner__dot--disabled {
-  background: #ED834E;
+  background: #f59e0b;
   box-shadow: 0 0 0 0 rgba(237, 131, 78, 0.5);
   animation: none;
 }
@@ -1997,8 +1931,8 @@ select {
 }
 
 @keyframes callout-dot-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 158, 145, 0.45); }
-  50% { box-shadow: 0 0 0 5px rgba(79, 158, 145, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
 }
 
 .content-header h1,
@@ -2122,7 +2056,7 @@ select {
 }
 
 .stat-value--green {
-  color: #4F9E91;
+  color: #22c55e;
   font-size: 2.3rem;
   font-weight: 700;
 }
@@ -2235,7 +2169,7 @@ select {
   border-radius: 12px;
   border: 1px solid var(--border-default);
   background: var(--surface-popover);
-  box-shadow: 0 8px 24px rgba(36, 31, 29, 0.16);
+  box-shadow: 0 8px 24px rgba(148, 163, 184, 0.16);
 }
 
 /* While a chip popover is open, lift the whole overlay above the chart
@@ -2362,7 +2296,7 @@ select {
 
 .savings-chart__panel-header strong {
   font-size: var(--text-base);
-  color: #2f2925;
+  color: #1e293b;
 }
 
 .savings-chart__range-label {
@@ -2376,7 +2310,7 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: rgba(36, 31, 29, 0.07);
+  background: rgba(148, 163, 184, 0.07);
   border-radius: 999px;
   padding: 2px;
 }
@@ -2395,9 +2329,9 @@ select {
 
 .savings-chart__toggle-button.is-active {
   background: #fff;
-  color: #2f2925;
+  color: #1e293b;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(36, 31, 29, 0.12);
+  box-shadow: 0 1px 3px rgba(148, 163, 184, 0.12);
 }
 
 .savings-chart__nav {
@@ -2423,7 +2357,7 @@ select {
 .savings-chart__overlay-total {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #2f2925;
+  color: #1e293b;
   line-height: 1.2;
 }
 
@@ -2481,7 +2415,7 @@ select {
   border-radius: 12px;
   background: rgba(255, 252, 248, 0.98);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 16px 32px rgba(36, 31, 29, 0.14);
+  box-shadow: 0 16px 32px rgba(148, 163, 184, 0.14);
   font-size: var(--text-xs);
   color: #4f4741;
 }
@@ -2504,7 +2438,7 @@ select {
 .savings-chart__tooltip-label {
   font-size: var(--text-xxs);
   font-weight: 600;
-  color: #7a7068;
+  color: #94a3b8;
 }
 
 .savings-chart__tooltip-dot {
@@ -2515,15 +2449,15 @@ select {
 }
 
 .savings-chart__tooltip-dot--actual-usd {
-  background: linear-gradient(180deg, #c96a30, #ED834E);
+  background: linear-gradient(180deg, #c96a30, #f59e0b);
 }
 
 .savings-chart__tooltip-dot--saved-usd {
-  background: linear-gradient(180deg, #3a7f74, #4F9E91);
+  background: linear-gradient(180deg, #3a7f74, #22c55e);
 }
 
 .savings-chart__tooltip-dot--actual-tokens {
-  background: linear-gradient(180deg, #c96a30, #ED834E);
+  background: linear-gradient(180deg, #c96a30, #f59e0b);
 }
 
 .savings-chart__tooltip-dot--saved-tokens {
@@ -2641,7 +2575,7 @@ select {
   margin-top: 8px;
   border-radius: 12px;
   border: 1px solid var(--border-default);
-  background: rgba(36, 31, 29, 0.03);
+  background: rgba(148, 163, 184, 0.03);
   padding: 10px;
 }
 
@@ -2678,7 +2612,7 @@ select {
 
 .optimize-card__head {
   padding: 14px 18px;
-  background: #FAF3E9;
+  background: #1b2336;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -2693,7 +2627,7 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #2f2925;
+  color: #1e293b;
   flex-shrink: 0;
 }
 
@@ -2783,12 +2717,12 @@ select {
 
 .optimize-project-row__name strong {
   font-size: var(--text-sm);
-  color: #2b2521;
+  color: #1e293b;
 }
 
 .optimize-project-row__name small {
   font-size: var(--text-xs);
-  color: #7a7068;
+  color: #94a3b8;
 }
 
 .optimize-project-row__training {
@@ -2854,7 +2788,7 @@ select {
 .optimize-project-row__status {
   font-size: var(--text-xs);
   font-weight: 400;
-  color: #7a7068;
+  color: #94a3b8;
 }
 
 .optimize-project-row__progress,
@@ -2957,7 +2891,7 @@ select {
 }
 
 .optimize-panel__modal-close:hover {
-  background: rgba(36, 31, 29, 0.06);
+  background: rgba(148, 163, 184, 0.06);
   color: #3a342e;
 }
 
@@ -3028,7 +2962,7 @@ select {
 }
 
 .optimize-panel__row--clickable:focus-visible {
-  outline: 2px solid rgba(79, 158, 145, 0.5);
+  outline: 2px solid rgba(34, 197, 94, 0.5);
   outline-offset: 2px;
 }
 
@@ -3096,7 +3030,7 @@ select {
   border: 0;
   background: transparent;
   padding: 0;
-  color: #2a8d63;
+  color: #16a34a;
   font-size: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -3147,9 +3081,9 @@ details[open] .optimize-minimal__details summary::after {
 .modal-card {
   width: min(420px, calc(100vw - 32px));
   border-radius: 10px;
-  background: #f7f5f3;
+  background: #1e293b;
   border: 1px solid var(--border-default);
-  box-shadow: 0 8px 24px rgba(36, 31, 29, 0.18);
+  box-shadow: 0 8px 24px rgba(148, 163, 184, 0.18);
   padding: 14px;
   display: grid;
   gap: 8px;
@@ -3320,7 +3254,7 @@ details[open] .optimize-minimal__details summary::after {
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   background: #f8f5f1;
-  color: #2b2521;
+  color: #1e293b;
   padding: 8px 10px;
   font-size: var(--text-sm);
 }
@@ -3387,7 +3321,7 @@ details[open] .optimize-minimal__details summary::after {
 }
 
 .api-key-guide a {
-  color: #2a8d63;
+  color: #16a34a;
   text-decoration: none;
 }
 
@@ -3484,7 +3418,7 @@ details[open] .optimize-minimal__details summary::after {
   top: 0;
   bottom: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2a8d63, #6fbea0);
+  background: linear-gradient(90deg, #16a34a, #6fbea0);
   transition: width 220ms ease;
 }
 
@@ -3523,7 +3457,7 @@ details[open] .optimize-minimal__details summary::after {
 
 .settings-account-copy {
   margin: 0;
-  color: #2b2521;
+  color: #1e293b;
   font-size: var(--text-sm);
 }
 
@@ -3591,7 +3525,7 @@ details[open] .optimize-minimal__details summary::after {
 
 .app-update-card__summary {
   margin: 0;
-  color: #2b2521;
+  color: #1e293b;
 }
 
 .app-update-card__meta {
@@ -3627,7 +3561,7 @@ details[open] .optimize-minimal__details summary::after {
   align-items: center;
   font-size: var(--text-sm);
   font-family: var(--font-mono);
-  color: #685f59;
+  color: #94a3b8;
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -3682,7 +3616,7 @@ details[open] .optimize-minimal__details summary::after {
 }
 
 .runtime-status__label {
-  color: #685f59;
+  color: #94a3b8;
 }
 
 .runtime-status__suffix {
@@ -3746,7 +3680,7 @@ details[open] .optimize-minimal__details summary::after {
 .runtime-status p {
   margin: 0;
   font-size: var(--text-sm);
-  color: #685f59;
+  color: #94a3b8;
 }
 
 .runtime-status strong {
@@ -3788,7 +3722,7 @@ details[open] .optimize-minimal__details summary::after {
 .connector-item p {
   margin: 0;
   font-size: var(--text-sm);
-  color: #6b635d;
+  color: #94a3b8;
 }
 
 .connector-item__reason {
@@ -3950,7 +3884,7 @@ details[open] .optimize-minimal__details summary::after {
 
 .connector-state.is-muted {
   color: var(--text-muted);
-  background: rgba(36, 31, 29, 0.06);
+  background: rgba(148, 163, 184, 0.06);
 }
 
 .connector-state.is-good {
@@ -4056,7 +3990,7 @@ details[open] .optimize-minimal__details summary::after {
 .launcher-restart-hint {
   margin: 8px 0 0;
   font-size: var(--text-xxs);
-  color: #6b635d;
+  color: #94a3b8;
 }
 
 .proxy-verify-item__message {
@@ -4065,7 +3999,7 @@ details[open] .optimize-minimal__details summary::after {
   align-items: center;
   gap: 8px;
   font-size: var(--text-sm);
-  color: #6b635d;
+  color: #94a3b8;
 }
 
 .proxy-verified-pill {
@@ -4098,7 +4032,7 @@ details[open] .optimize-minimal__details summary::after {
 .connector-switch {
   width: 38px;
   height: 22px;
-  border: 1px solid rgba(36, 31, 29, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 999px;
   background: #d8d2cc;
   padding: 1px;
@@ -4123,7 +4057,7 @@ details[open] .optimize-minimal__details summary::after {
   height: 18px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(36, 31, 29, 0.22);
+  box-shadow: 0 1px 2px rgba(148, 163, 184, 0.22);
   transform: translateX(0);
   transition: transform 140ms ease;
 }
@@ -4281,9 +4215,9 @@ html.window-hiding {
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@media all {
   :root {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Sidebar */
@@ -4293,21 +4227,21 @@ html.window-hiding {
   }
 
   .tray-nav__item {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   .tray-nav__item.is-active {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .tray-nav__item .tray-nav__icon {
-    color: rgba(242, 237, 232, 0.75);
+    color: rgba(248, 250, 252, 0.75);
   }
 
   .tray-nav__item.is-active .tray-nav__icon {
     background: rgba(255, 255, 255, 0.12);
     box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .tray-nav__item:hover .tray-nav__icon {
@@ -4365,8 +4299,8 @@ html.window-hiding {
   }
 
   .upgrade-trial-callout--healthy {
-    background: rgba(79, 158, 145, 0.1);
-    border-color: rgba(79, 158, 145, 0.25);
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.25);
   }
 
   .upgrade-trial-callout--warning {
@@ -4380,7 +4314,7 @@ html.window-hiding {
   }
 
   .upgrade-trial-callout__message {
-    color: rgba(242, 237, 232, 0.85);
+    color: rgba(248, 250, 252, 0.85);
   }
 
   /* Pricing status card variants */
@@ -4396,26 +4330,26 @@ html.window-hiding {
 
   /* Pricing metric */
   .pricing-metric strong {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .pricing-metric small,
   .pricing-metric__label,
   .pricing-auth-field {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   /* Pricing auth input */
   .pricing-auth-field__input {
     background: rgba(255, 255, 255, 0.08);
-    color: #f2ede8;
+    color: #f8fafc;
     border-color: rgba(255, 255, 255, 0.12);
   }
 
   .settings-action-card {
     background: rgba(255, 255, 255, 0.07);
     border-color: rgba(255, 255, 255, 0.08);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .optimize-card {
@@ -4438,48 +4372,48 @@ html.window-hiding {
 
   /* Text */
   h1, h2, h3 {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .content-header h2 {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .content-header p,
   .panel-card p,
   .stat-card p {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   .stat-card__label {
-    color: rgba(242, 237, 232, 0.75);
+    color: rgba(248, 250, 252, 0.75);
   }
 
   .stat-card strong {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Buttons */
   .secondary-button {
     background: rgba(255, 255, 255, 0.1);
-    color: #f2ede8;
+    color: #f8fafc;
     border-color: rgba(255, 255, 255, 0.12);
   }
 
   .primary-button {
-    background: #5fa688;
+    background: #4ade80;
   }
 
   /* Inputs */
   .pricing-auth-field {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.14);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .upgrade-plan-card__contact-input {
     background: rgba(255, 255, 255, 0.1);
-    color: #f2ede8;
+    color: #f8fafc;
     border-color: rgba(255, 255, 255, 0.12);
   }
 
@@ -4491,7 +4425,7 @@ html.window-hiding {
   .intro-shell__copy h1,
   .intro-shell__copy h2,
   .intro-shell__copy p {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Misc */
@@ -4509,7 +4443,7 @@ html.window-hiding {
   .runtime-status strong,
   .summary-row strong,
   .link-button:hover {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Text: secondary/muted */
@@ -4549,30 +4483,30 @@ html.window-hiding {
   .upgrade-plan-card__title-block p,
   .upgrade-plan-card__price-block span,
   .upgrade-plan-card__features li {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   .callout-banner .callout-banner__subtitle {
-    color: rgba(242, 237, 232, 0.45);
+    color: rgba(248, 250, 252, 0.45);
   }
 
   .optimize-project-row__name strong,
   .optimize-card__auto-learn-label,
   .runtime-status__section-title {
-    color: rgba(242, 237, 232, 0.9);
+    color: rgba(248, 250, 252, 0.9);
   }
 
   .optimize-minimal__mono {
-    color: rgba(242, 237, 232, 0.7);
+    color: rgba(248, 250, 252, 0.7);
     background: rgba(255, 255, 255, 0.08);
   }
 
   .runtime-status__indicator--off {
-    color: rgba(242, 237, 232, 0.3);
+    color: rgba(248, 250, 252, 0.3);
   }
 
   .runtime-status__indicator--unknown {
-    color: rgba(242, 237, 232, 0.4);
+    color: rgba(248, 250, 252, 0.4);
   }
 
   /* Chart */
@@ -4582,24 +4516,24 @@ html.window-hiding {
 
   .savings-chart__toggle-button.is-active {
     background: rgba(255, 255, 255, 0.14);
-    color: #f2ede8;
+    color: #f8fafc;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 
   .savings-chart__nav-button {
     background: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
     border-color: rgba(255, 255, 255, 0.12);
   }
 
   .savings-chart__tooltip {
     background: #2e2b28;
     border-color: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
   }
 
   .savings-chart__tooltip strong {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Dividers */
@@ -4626,12 +4560,12 @@ html.window-hiding {
   .connector-state,
   .connector-help {
     background: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
   }
 
   .connector-state.is-good {
     background: rgba(108, 191, 155, 0.2);
-    color: #6cbf9b;
+    color: #4ade80;
   }
 
   .connector-state.is-warning {
@@ -4641,7 +4575,7 @@ html.window-hiding {
 
   .connector-state.is-muted {
     background: rgba(255, 255, 255, 0.06);
-    color: rgba(242, 237, 232, 0.5);
+    color: rgba(248, 250, 252, 0.5);
   }
 
   .connector-warning-help {
@@ -4660,20 +4594,20 @@ html.window-hiding {
   }
 
   .tool-log-viewer pre {
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
   }
 
   /* Upgrade pill */
   .upgrade-pill {
     background: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
     border-color: rgba(255, 255, 255, 0.12);
   }
 
   .upgrade-pill.is-active {
-    background: rgba(79, 158, 145, 0.2);
-    color: #6cbf9b;
-    border-color: rgba(79, 158, 145, 0.3);
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.3);
   }
 
   /* Upgrade plan card */
@@ -4688,24 +4622,24 @@ html.window-hiding {
 
   .upgrade-plan-card__icon {
     background: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
   }
 
   .upgrade-plan-card--featured .upgrade-plan-card__icon {
-    background: rgba(79, 158, 145, 0.2);
-    color: #6cbf9b;
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
   }
 
   .upgrade-plan-card__price-block strong {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .upgrade-plan-card__original-price {
-    color: rgba(242, 237, 232, 0.4);
+    color: rgba(248, 250, 252, 0.4);
   }
 
   .upgrade-plan-card__sale-badge {
-    color: #6cbf9b;
+    color: #4ade80;
     background: rgba(108, 191, 155, 0.18);
   }
 
@@ -4714,11 +4648,11 @@ html.window-hiding {
   }
 
   .upgrade-plan-grid__toggle {
-    color: rgba(242, 237, 232, 0.5);
+    color: rgba(248, 250, 252, 0.5);
   }
 
   .upgrade-plan-grid__toggle:hover {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   /* Upgrade plan buttons */
@@ -4727,7 +4661,7 @@ html.window-hiding {
   .primary-button.upgrade-plan-card__button--free:not(.upgrade-plan-card__button--downgrade):hover,
   .primary-button.upgrade-plan-card__button--free:not(.upgrade-plan-card__button--downgrade):active {
     background: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
     border-color: rgba(255, 255, 255, 0.14);
   }
 
@@ -4740,7 +4674,7 @@ html.window-hiding {
   /* Client picker */
   .client-picker__item {
     background: rgba(255, 255, 255, 0.07);
-    color: rgba(242, 237, 232, 0.8);
+    color: rgba(248, 250, 252, 0.8);
     border-color: rgba(255, 255, 255, 0.1);
   }
 
@@ -4754,7 +4688,7 @@ html.window-hiding {
   .modal-card input,
   .modal-card select {
     background: rgba(255, 255, 255, 0.08);
-    color: #f2ede8;
+    color: #f8fafc;
     border-color: rgba(255, 255, 255, 0.14);
   }
 
@@ -4778,7 +4712,7 @@ html.window-hiding {
   [data-decision="include"],
   [data-severity="info"] {
     background: rgba(133, 191, 156, 0.15);
-    color: #6cbf9b;
+    color: #4ade80;
   }
 
   [data-health="attention"],
@@ -4812,7 +4746,7 @@ html.window-hiding {
   .optimize-panel__pill--empty {
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.1);
-    color: rgba(242, 237, 232, 0.5);
+    color: rgba(248, 250, 252, 0.5);
   }
 
   /* OptimizePanel pending/applied modal rows */
@@ -4835,12 +4769,12 @@ html.window-hiding {
   }
 
   .optimize-panel__modal-close {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   .optimize-panel__modal-close:hover {
     background: rgba(255, 255, 255, 0.08);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .optimize-panel__delete {
@@ -4874,7 +4808,7 @@ html.window-hiding {
 
 .runtime-upgrade-modal__step {
   font-size: var(--text-xs);
-  color: #655c56;
+  color: #cbd5e1;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -4899,7 +4833,7 @@ html.window-hiding {
   align-items: center;
   justify-content: space-between;
   background: #3a2f2b;
-  color: #f7f5f3;
+  color: #1e293b;
   border-radius: 10px;
   padding: 10px 14px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
@@ -5075,7 +5009,7 @@ html.window-hiding {
 
 .activity-feed__row--meta {
   font-size: var(--text-xs);
-  color: #7c7168;
+  color: #94a3b8;
 }
 
 .activity-feed__provider {
@@ -5097,7 +5031,7 @@ html.window-hiding {
 }
 
 .activity-feed__delta {
-  color: #7c7168;
+  color: #94a3b8;
   font-family: var(--font-mono);
 }
 
@@ -5307,7 +5241,7 @@ html.window-hiding {
 }
 
 .activity-feed__importance {
-  color: #7c7168;
+  color: #94a3b8;
 }
 
 .activity-feed__content {
@@ -5346,7 +5280,7 @@ html.window-hiding {
 }
 
 .activity-feed__item--clickable:focus-visible {
-  outline: 2px solid rgba(79, 158, 145, 0.5);
+  outline: 2px solid rgba(34, 197, 94, 0.5);
   outline-offset: 2px;
 }
 
@@ -5614,7 +5548,7 @@ html.window-hiding {
   border: 0;
   background: transparent;
   padding: 0;
-  color: #2a8d63;
+  color: #16a34a;
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -5663,7 +5597,7 @@ html.window-hiding {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(79, 158, 145, 0.12);
+  background: rgba(34, 197, 94, 0.12);
   color: #3d776b;
   margin-bottom: 2px;
 }
@@ -5682,14 +5616,14 @@ html.window-hiding {
   margin: 0;
   font-size: var(--text-md);
   font-weight: 500;
-  color: #2b2521;
+  color: #1e293b;
 }
 
 .activity-feed__empty-body {
   margin: 0;
   max-width: 320px;
   font-size: var(--text-sm);
-  color: #7c7168;
+  color: #94a3b8;
   line-height: 1.45;
 }
 
@@ -5719,7 +5653,7 @@ html.window-hiding {
   100% { background-position: -100% 0; }
 }
 
-@media (prefers-color-scheme: dark) {
+@media all {
   /* Must follow the light install-prompt and activity-feed rules above, or they
      win on source order. */
   /* Install prompt (Claude CLI missing) */
@@ -5734,16 +5668,16 @@ html.window-hiding {
   }
 
   .install-prompt__title {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .install-prompt__body {
-    color: rgba(242, 237, 232, 0.65);
+    color: rgba(248, 250, 252, 0.65);
   }
 
   .install-prompt__body code {
     background: rgba(255, 255, 255, 0.1);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .install-prompt__cmd {
@@ -5752,13 +5686,13 @@ html.window-hiding {
   }
 
   .install-prompt__cmd-text {
-    color: rgba(242, 237, 232, 0.85);
+    color: rgba(248, 250, 252, 0.85);
   }
 
   .install-prompt__cmd-copy {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.12);
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .install-prompt__cmd-copy:hover {
@@ -5767,30 +5701,30 @@ html.window-hiding {
   }
 
   .install-prompt__foot-sep {
-    color: rgba(242, 237, 232, 0.3);
+    color: rgba(248, 250, 252, 0.3);
   }
 
   .install-prompt__notice {
-    color: #6cbf9b;
+    color: #4ade80;
   }
 
-  /* The light #2a8d63 is ~3:1 on the dark card. */
+  /* The light #16a34a is ~3:1 on the dark card. */
   .install-prompt__link {
     color: var(--success);
   }
 
   /* Activity feed empty + skeleton */
   .activity-feed__empty-title {
-    color: #f2ede8;
+    color: #f8fafc;
   }
 
   .activity-feed__empty-body {
-    color: rgba(242, 237, 232, 0.6);
+    color: rgba(248, 250, 252, 0.6);
   }
 
   .activity-feed__empty-icon {
     background: rgba(108, 191, 155, 0.14);
-    color: #6cbf9b;
+    color: #4ade80;
   }
 
   .activity-feed__empty-icon--waiting {

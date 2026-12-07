@@ -8,12 +8,12 @@ import type { ProviderPresetView, UpstreamOverrideView } from "../lib/types";
 const CUSTOM = "custom";
 
 /// Settings for an Anthropic-compatible provider (GLM, Kimi, MiniMax, DeepSeek)
-/// that Headroom should route to. Picking one writes its URL, model slots and
+/// that TokenTrim should route to. Picking one writes its URL, model slots and
 /// context window, so the user only supplies a token; picking Anthropic clears
 /// all of it. Saving restarts the proxy -- the upstream is read at boot, so a
 /// running proxy keeps serving the previous one -- unless the user paused
-/// Headroom, in which case Resume picks it up. While paused only Off saves:
-/// the pause took Headroom's base URL out of Claude Code's settings, so a
+/// TokenTrim, in which case Resume picks it up. While paused only Off saves:
+/// the pause took TokenTrim's base URL out of Claude Code's settings, so a
 /// provider token written then would go to Anthropic until Resume.
 export function UpstreamPanel({ paused = false }: { paused?: boolean }) {
   const [providers, setProviders] = useState<ProviderPresetView[]>([]);
@@ -102,10 +102,10 @@ export function UpstreamPanel({ paused = false }: { paused?: boolean }) {
       apply(saved);
       setNotice(
         paused
-          ? "Provider removed. Takes effect when you resume Headroom."
+          ? "Provider removed. Takes effect when you resume TokenTrim."
           : saved.mode === "off"
-            ? "Provider removed. Headroom restarted on Anthropic."
-            : "Saved. Headroom restarted on this provider.",
+            ? "Provider removed. TokenTrim restarted on Anthropic."
+            : "Saved. TokenTrim restarted on this provider.",
       );
     } catch (err) {
       setError(String(err));
@@ -243,7 +243,7 @@ export function UpstreamPanel({ paused = false }: { paused?: boolean }) {
               {busy
                 ? paused
                   ? "Saving…"
-                  : "Restarting Headroom…"
+                  : "Restarting TokenTrim…"
                 : paused
                   ? "Save"
                   : "Save and restart"}
@@ -264,7 +264,7 @@ export function UpstreamPanel({ paused = false }: { paused?: boolean }) {
           </div>
 
           {blockedByPause ? (
-            <p className="upstream-panel__meta">Resume Headroom to change provider.</p>
+            <p className="upstream-panel__meta">Resume TokenTrim to change provider.</p>
           ) : null}
           {error ? <p className="install-progress__error">{error}</p> : null}
           {notice ? <p className="install-progress__notice">{notice}</p> : null}

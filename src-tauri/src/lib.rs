@@ -7213,7 +7213,7 @@ fn apply_upstream_save(
 ) -> Result<(), String> {
     if next.mode != crate::state::UpstreamOverrideMode::Off {
         if keeps_user_pause(state) {
-            return Err("Resume Headroom to change provider.".into());
+            return Err("Resume TokenTrim to change provider.".into());
         }
         // Same leak as a pause: the port-holder unwire took Headroom's
         // ANTHROPIC_BASE_URL out too, without pausing.
@@ -11186,10 +11186,10 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
         true,
         None::<&str>,
     )?;
-    let show = tauri::menu::MenuItem::with_id(app, "show", "Show Headroom", true, None::<&str>)?;
-    // Text flips to "Resume Headroom" while paused, from the tray updater loop.
-    let pause = tauri::menu::MenuItem::with_id(app, "pause", "Pause Headroom", true, None::<&str>)?;
-    let quit = tauri::menu::MenuItem::with_id(app, "quit", "Quit Headroom", true, None::<&str>)?;
+    let show = tauri::menu::MenuItem::with_id(app, "show", "Show TokenTrim", true, None::<&str>)?;
+    // Text flips to "Resume TokenTrim" while paused, from the tray updater loop.
+    let pause = tauri::menu::MenuItem::with_id(app, "pause", "Pause TokenTrim", true, None::<&str>)?;
+    let quit = tauri::menu::MenuItem::with_id(app, "quit", "Quit TokenTrim", true, None::<&str>)?;
     let separator = tauri::menu::PredefinedMenuItem::separator(app)?;
     let info_separator = tauri::menu::PredefinedMenuItem::separator(app)?;
     let menu = tauri::menu::Menu::with_items(
@@ -11203,7 +11203,7 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let popup_menu = menu.clone();
     let mut tray_builder = tauri::tray::TrayIconBuilder::with_id("headroom-tray")
         .icon_as_template(false)
-        .tooltip("Headroom")
+        .tooltip("TokenTrim")
         .show_menu_on_left_click(false)
         .on_tray_icon_event(move |tray, event| {
             if let TrayIconEvent::Click {
@@ -11514,9 +11514,9 @@ fn spawn_tray_runtime_icon_updater(app: AppHandle) {
                 };
 
                 let pause_label = if visual == TrayRuntimeVisual::Paused {
-                    "Resume Headroom"
+                    "Resume TokenTrim"
                 } else {
-                    "Pause Headroom"
+                    "Pause TokenTrim"
                 };
                 if last_pause_label != Some(pause_label) {
                     if let Some(item) = TRAY_PAUSE_ITEM.get() {
@@ -14044,7 +14044,7 @@ mod tests {
             "the user just switched it off in the app"
         );
         *super::LAST_USER_CONNECTOR_DISABLE.lock() = None;
-        // "Open Headroom to reconnect them" would route the clients to the
+        // "Open TokenTrim to reconnect them" would route the clients to the
         // unidentified 6767 holder the unwire keeps them from.
         // Under the HOME lock: an apply_client_setup elsewhere is refused
         // while the flag is set.

@@ -7,7 +7,7 @@ export interface QuitConfirmModalProps {
 
 /// Shown by Quit when an agent sent a request in the last hour (Rust
 /// `quit_strands_sessions`). Quitting points every client back at its provider,
-/// but a running session read Headroom's address at start and keeps calling it
+/// but a running session read TokenTrim's address at start and keeps calling it
 /// until restarted; Pause keeps answering it.
 export function QuitConfirmModal({ onClose }: QuitConfirmModalProps) {
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export function QuitConfirmModal({ onClose }: QuitConfirmModalProps) {
       await invoke("pause_headroom");
       onClose();
     } catch (err) {
-      setError(`Headroom could not pause: ${String(err)}`);
+      setError(`TokenTrim could not pause: ${String(err)}`);
       setBusy(false);
     }
   }
@@ -38,12 +38,12 @@ export function QuitConfirmModal({ onClose }: QuitConfirmModalProps) {
       }}
     >
       <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-        <h3 id="quit-confirm-title">Quit Headroom?</h3>
+        <h3 id="quit-confirm-title">Quit TokenTrim?</h3>
         <p>
           Agents you have open, like Claude Code or ChatGPT Codex, will stop working until you
           restart them.
         </p>
-        <p>Pausing turns Headroom off and keeps them working.</p>
+        <p>Pausing turns TokenTrim off and keeps them working.</p>
         {error ? <p className="install-progress__error">{error}</p> : null}
         <div className="modal-actions">
           <button

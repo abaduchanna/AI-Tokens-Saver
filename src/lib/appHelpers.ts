@@ -275,7 +275,7 @@ export function recentDailySavingsUsd(
   return total / Math.min(days, Math.max(1, sinceFirst));
 }
 
-/// "Unsaved while Headroom was paused" counter for the gate card. `bypassBytes`
+/// "Unsaved while TokenTrim was paused" counter for the gate card. `bypassBytes`
 /// is request bytes the intercept forwarded unoptimized (Content-Length while
 /// gated); tokens ~ bytes/4, scaled by the user's own historical compression
 /// rate, and priced at their own dollars per saved token. Null until there is
@@ -293,7 +293,7 @@ export function unsavedWhileBlockedLabel(
   if (unsavedTokens < 10_000) return null;
   const unsavedUsd = unsavedTokens * (usd / saved);
   const usdPart = unsavedUsd >= 1 ? ` (about ${currencyExact(unsavedUsd)})` : "";
-  return `While Headroom was paused, about ${compactNumber(unsavedTokens)} tokens${usdPart} went through unoptimized.`;
+  return `While TokenTrim was paused, about ${compactNumber(unsavedTokens)} tokens${usdPart} went through unoptimized.`;
 }
 
 /// Item 1 - "pays for itself" anchor. Compares the user's recent monthly
@@ -351,8 +351,8 @@ export function trialSavingsLabel(
   if (tokens <= 0 || (usd < 1 && tokens < 1_000_000)) return null;
   const amount = `${compactNumber(tokens)} tokens${usd >= 1 ? `, about ${currency(usd)} at API prices` : ""}.`;
   const saved = ongoing
-    ? `So far in your trial, Headroom has saved you ${amount}`
-    : `Over your trial, Headroom saved you ${amount}`;
+    ? `So far in your trial, TokenTrim has saved you ${amount}`
+    : `Over your trial, TokenTrim saved you ${amount}`;
   if (!planId) return saved;
   const price = planPrice(planId, "monthly");
   const months = price.fullCents > 0 ? Math.floor((usd * 100) / price.fullCents) : 0;
@@ -420,12 +420,12 @@ export function upgradePlanIntentLabel(planId: UpgradePlanId | null) {
   }
 }
 
-/// ChatGPT-side names for a Codex-only user's not-yet-bought plans. Headroom's
+/// ChatGPT-side names for a Codex-only user's not-yet-bought plans. TokenTrim's
 /// names mirror Claude's, so a ChatGPT Plus user met "Pro", which is ChatGPT's
 /// $100+ plan: Codex-only Plus checkout starters picked a Max plan 9 of 26
 /// times (Claude Pro: 8 of 38) and paid 5 of 26 (16 of 38), 28d to 2026-10-23.
 /// OpenAI names its Pro tiers only by price. Polar and receipts keep the
-/// Headroom name, so the tagline carries it.
+/// TokenTrim name, so the tagline carries it.
 const CODEX_PLAN_NAMES: Partial<Record<UpgradePlanId, [name: string, chatgpt: string]>> = {
   pro: ["Plus", "ChatGPT Go or Plus"],
   max5x: ["Pro 5x", "ChatGPT Pro $100"],
@@ -456,7 +456,7 @@ export function withCodexPlanNames(
     return {
       ...plan,
       name,
-      tagline: `Headroom ${upgradePlanIntentLabel(plan.id)}, for ${chatgpt} accounts`,
+      tagline: `TokenTrim ${upgradePlanIntentLabel(plan.id)}, for ${chatgpt} accounts`,
       ctaLabel: `Get ${name}`
     };
   });
@@ -514,7 +514,7 @@ export function underTierWarning(
   const name = (id: UpgradePlanId) =>
     plans.find((plan) => plan.id === id)?.name ?? upgradePlanIntentLabel(id);
   return (
-    `Your ${needed === fromClaude ? "Claude" : "ChatGPT"} plan needs Headroom ${name(needed)}. ` +
+    `Your ${needed === fromClaude ? "Claude" : "ChatGPT"} plan needs TokenTrim ${name(needed)}. ` +
     `On ${name(cardTier)}, weekly limits apply once the grace period ends.`
   );
 }
@@ -1043,7 +1043,7 @@ export function buildSetupStallMailto(
     connectors: ClientConnectorStatus[];
   }
 ): string {
-  const subject = `Headroom is not saving anything (${kind})`;
+  const subject = `TokenTrim is not saving anything (${kind})`;
   const connectorLines = context.connectors.length
     ? context.connectors.map(
         (connector) =>
@@ -1086,7 +1086,7 @@ export function buildInstallFailureMailto(context: {
   appVersion: string;
   platform: string;
 }): string {
-  const subject = `Headroom install failed (${context.kind ?? "unknown"})`;
+  const subject = `TokenTrim install failed (${context.kind ?? "unknown"})`;
   const diagnosticLines = [
     `Failure kind: ${context.kind ?? "unknown"}`,
     `App version: ${context.appVersion}`,

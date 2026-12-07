@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Headroom",
+  "productName": "TokenTrim",
   "version": "0.9.69",
-  "identifier": "com.extraheadroom.headroom",
+  "identifier": "com.tokentrim.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Headroom",
+        "title": "TokenTrim",
         "width": 760,
         "height": 560,
         "resizable": false,
@@ -34,7 +34,7 @@
       },
       {
         "label": "launcher",
-        "title": "Welcome to Headroom",
+        "title": "Welcome to TokenTrim",
         "width": 760,
         "height": 540,
         "resizable": false,
@@ -75,8 +75,9 @@
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -104,7 +105,6 @@
         "type": "embedBootstrapper",
         "silent": true
       },
-      "signCommand": "artifact-signing-cli -e https://neu.codesigning.azure.net -a extra-headroom -c extraheadroom -d Headroom %1",
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",

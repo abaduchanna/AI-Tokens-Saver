@@ -25,19 +25,19 @@ const LEAD: Record<SetupStallKind, string> = {
   no_traffic:
     "Your coding agent is connected, but no requests have come through in {minutes} minutes. It's most likely still running with its old settings.",
   no_savings:
-    "Requests are reaching Headroom, but none of them have been optimized. Your agent probably connected before Headroom was ready, or Headroom is paused.",
+    "Requests are reaching TokenTrim, but none of them have been optimized. Your agent probably connected before TokenTrim was ready, or TokenTrim is paused.",
   // Fires only on installs that saved before (see savingsDrifted), so the
   // copy can say "stopped" as fact rather than hedging about a fresh setup.
   drift:
-    "Headroom was saving tokens, but nothing has been optimized for a few days. Your agent probably reconnected outside Headroom, or Headroom is paused.",
+    "TokenTrim was saving tokens, but nothing has been optimized for a few days. Your agent probably reconnected outside TokenTrim, or TokenTrim is paused.",
 };
 
 const STEPS: Record<SetupStallKind, string[]> = {
   no_traffic: [
     "Quit your terminal, editor, or coding agent completely, then reopen it. A new tab or window may keep the old settings.",
-    "Check that Headroom is running: its menu bar icon is solid when it is.",
+    "Check that TokenTrim is running: its menu bar icon is solid when it is.",
   ],
-  // Reconnecting first: an agent that started before Headroom was ready is the
+  // Reconnecting first: an agent that started before TokenTrim was ready is the
   // common cause, and it is the cheapest thing to try.
   //
   // There is deliberately no "check your plan" step. `evaluateSetupStall`
@@ -45,15 +45,15 @@ const STEPS: Record<SetupStallKind, string[]> = {
   // plan were the cause this modal would never have appeared. Listing it sent
   // people to verify the one thing already ruled out.
   no_savings: [
-    "Restart your coding agent so it reconnects through Headroom.",
-    "Check on the Home screen that Headroom is not paused.",
+    "Restart your coding agent so it reconnects through TokenTrim.",
+    "Check on the Home screen that TokenTrim is not paused.",
   ],
   // Same cheapest-first recovery as no_savings; a broken hookup is also being
   // re-applied automatically in the background (repair_client_setups), so the
   // restart is usually all that is left to do by the time this shows.
   drift: [
-    "Restart your coding agent so it reconnects through Headroom.",
-    "Check on the Home screen that Headroom is not paused.",
+    "Restart your coding agent so it reconnects through TokenTrim.",
+    "Check on the Home screen that TokenTrim is not paused.",
   ],
 };
 
@@ -62,13 +62,13 @@ const STEPS: Record<SetupStallKind, string[]> = {
 // have. No detection behind it: having the desktop app installed doesn't mean
 // that's where they run Claude Code, so the title asks rather than accuses.
 // The body names Anthropic as the source of the limitation, because "this
-// cannot work" without whose constraint it is reads as Headroom being broken.
+// cannot work" without whose constraint it is reads as TokenTrim being broken.
 //
 // Split into title / why / what-to-do so the one line that is actually
 // actionable isn't buried at the end of a paragraph.
 const CLAUDE_DESKTOP_NOTE = {
   title: "Running Claude Code in the Claude desktop app?",
-  why: "The desktop app doesn't allow setting a proxy URL, a design decision by Anthropic, so its requests can't go through Headroom.",
+  why: "The desktop app doesn't allow setting a proxy URL, a design decision by Anthropic, so its requests can't go through TokenTrim.",
   action: "Run Claude Code from a terminal or the VS Code extension instead.",
 };
 
