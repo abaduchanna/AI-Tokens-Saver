@@ -66,10 +66,15 @@ jobs:
           name: AI-Tokens-Saver-windows-installer
           path: src-tauri/target/release/bundle/nsis/*
 
-      - name: Write latest.json (tags only)
+      - name: Write latest.json (tags only, when signed)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
-        run: python3 scripts/write-latest-json.py "$GITHUB_REF_NAME" src-tauri/target/release/bundle/nsis
+        run: |
+          if ls src-tauri/target/release/bundle/nsis/*.exe.sig >/dev/null 2>&1; then
+            python3 scripts/write-latest-json.py "$GITHUB_REF_NAME" src-tauri/target/release/bundle/nsis
+          else
+            echo "Not signed: no updater feed for this release (popup update off)."
+          fi
 
       - name: Publish release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -77,5 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" latest.json src-tauri/target/release/bundle/nsis/*.exe \
+          assets=(src-tauri/target/release/bundle/nsis/*.exe)
+          if [ -f latest.json ]; then assets+=(latest.json); fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
             --title "AI Tokens Saver $GITHUB_REF_NAME" --notes "Personal build of AI Tokens Saver."
