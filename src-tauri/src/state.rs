@@ -372,26 +372,26 @@ pub(crate) fn newest_proxy_log_mtime(logs_dir: &std::path::Path) -> Option<std::
 /// frozen even when all phases last a while.
 fn boot_validation_message(elapsed_secs: u64, active: bool) -> String {
     let prefix = if elapsed_secs < 10 {
-        "Launching Headroom".to_string()
+        "Launching AI Tokens Saver".to_string()
     } else if elapsed_secs < 30 {
         if active {
-            "Warming up Headroom's runtime".to_string()
+            "Warming up AI Tokens Saver's runtime".to_string()
         } else {
-            "Launching Headroom".to_string()
+            "Launching AI Tokens Saver".to_string()
         }
     } else if elapsed_secs < 90 {
         // Rotate across a few descriptive phrasings so the line changes
         // every ~10 seconds instead of repeating identically.
         let rotation = (elapsed_secs / 10) % 3;
         match rotation {
-            0 => "Preparing Headroom's ML subsystems".to_string(),
+            0 => "Preparing AI Tokens Saver's ML subsystems".to_string(),
             1 => "Loading optimization pipeline".to_string(),
             _ => "Initializing caches and request handlers".to_string(),
         }
     } else if elapsed_secs < 240 {
         let rotation = (elapsed_secs / 15) % 3;
         match rotation {
-            0 => "Downloading Headroom's ML models (first-run only)".to_string(),
+            0 => "Downloading AI Tokens Saver's ML models (first-run only)".to_string(),
             1 => "Fetching model weights from Hugging Face".to_string(),
             _ => "Preparing model caches for first-time use".to_string(),
         }
@@ -960,7 +960,7 @@ impl AppState {
         // `wait_for_boot_validation` accepts /livez, which can flip green
         // before /readyz does; clearing `starting` on livez alone opens a
         // window where the UI poller sees !running && !starting and fires
-        // the "Headroom isn't running" notification while readiness is still
+        // the "AI Tokens Saver isn't running" notification while readiness is still
         // loading.
         //
         // 5-minute ceiling: cold-boot in the Python proxy synchronously warms
@@ -1139,7 +1139,7 @@ impl AppState {
             p.complete = false;
             p.failed = false;
             p.current_step = "Preparing update".into();
-            p.message = "Wrapping up the Headroom update.".into();
+            p.message = "Wrapping up the AI Tokens Saver update.".into();
             p.overall_percent = 0;
             p.from_version = previous_app_version.clone();
             p.to_version = Some(current_app_version.clone());
@@ -1209,19 +1209,19 @@ impl AppState {
                 let hint = crate::classify_upgrade_error(&error);
                 let fallback_hint = match maintenance_kind {
                     RuntimeMaintenanceKind::Upgrade if restored && restarted => {
-                        Some("Restarted Headroom with the previous runtime.".into())
+                        Some("Restarted AI Tokens Saver with the previous runtime.".into())
                     }
                     RuntimeMaintenanceKind::Upgrade if restored => {
-                        Some("Restored the previous runtime, but Headroom still needs a manual restart.".into())
+                        Some("Restored the previous runtime, but AI Tokens Saver still needs a manual restart.".into())
                     }
                     RuntimeMaintenanceKind::Upgrade => {
-                        Some("Headroom update failed and the previous runtime could not be restored automatically.".into())
+                        Some("AI Tokens Saver update failed and the previous runtime could not be restored automatically.".into())
                     }
                     RuntimeMaintenanceKind::RequirementsRepair if restarted => {
-                        Some("Restarted Headroom with the existing runtime.".into())
+                        Some("Restarted AI Tokens Saver with the existing runtime.".into())
                     }
                     RuntimeMaintenanceKind::RequirementsRepair => {
-                        Some("Dependency repair failed and Headroom could not be restarted automatically.".into())
+                        Some("Dependency repair failed and AI Tokens Saver could not be restarted automatically.".into())
                     }
                 };
                 self.record_upgrade_failure(RuntimeUpgradeFailure {
@@ -1254,19 +1254,19 @@ impl AppState {
                     p.current_step = "Install failed".into();
                     p.message = match maintenance_kind {
                         RuntimeMaintenanceKind::Upgrade if restored && restarted => {
-                            "Headroom update couldn't install. The previous runtime was restored and restarted.".into()
+                            "AI Tokens Saver update couldn't install. The previous runtime was restored and restarted.".into()
                         }
                         RuntimeMaintenanceKind::Upgrade if restored => {
-                            "Headroom update couldn't install. The previous runtime was restored, but it still needs a restart.".into()
+                            "AI Tokens Saver update couldn't install. The previous runtime was restored, but it still needs a restart.".into()
                         }
                         RuntimeMaintenanceKind::Upgrade => {
-                            "Headroom update couldn't install, and the previous runtime could not be restored automatically.".into()
+                            "AI Tokens Saver update couldn't install, and the previous runtime could not be restored automatically.".into()
                         }
                         RuntimeMaintenanceKind::RequirementsRepair if restarted => {
-                            "Headroom dependency repair failed. Restarted Headroom with the existing runtime.".into()
+                            "AI Tokens Saver dependency repair failed. Restarted AI Tokens Saver with the existing runtime.".into()
                         }
                         RuntimeMaintenanceKind::RequirementsRepair => {
-                            "Headroom dependency repair failed, and Headroom could not be restarted automatically.".into()
+                            "AI Tokens Saver dependency repair failed, and AI Tokens Saver could not be restarted automatically.".into()
                         }
                     };
                     p.overall_percent = 100;
@@ -1373,10 +1373,10 @@ impl AppState {
                 p.current_step = "Done".into();
                 p.message = match maintenance_kind {
                     RuntimeMaintenanceKind::Upgrade => {
-                        format!("Headroom updated to {}.", current_app_version)
+                        format!("AI Tokens Saver updated to {}.", current_app_version)
                     }
                     RuntimeMaintenanceKind::RequirementsRepair => {
-                        "Headroom runtime repair completed.".into()
+                        "AI Tokens Saver runtime repair completed.".into()
                     }
                 };
                 p.overall_percent = 100;
@@ -1577,10 +1577,10 @@ impl AppState {
                     target_pkg_label
                 ),
                 RuntimeMaintenanceKind::RequirementsRepair if restarted => {
-                    "Headroom runtime repair finished, but startup validation still failed after restart.".into()
+                    "AI Tokens Saver runtime repair finished, but startup validation still failed after restart.".into()
                 }
                 RuntimeMaintenanceKind::RequirementsRepair => {
-                    "Headroom runtime repair finished, but startup validation failed. Reinstall from the Dashboard.".into()
+                    "AI Tokens Saver runtime repair finished, but startup validation failed. Reinstall from the Dashboard.".into()
                 }
             };
             p.overall_percent = 100;
@@ -2034,7 +2034,7 @@ impl AppState {
         true
     }
 
-    /// One-shot gate for the evidence-based "coding around Headroom" nudge.
+    /// One-shot gate for the evidence-based "coding around AI Tokens Saver" nudge.
     /// Unlike the generic recovery nudge it does not require a return launch:
     /// the evidence (Claude sessions grew during THIS run while the proxy
     /// forwarded nothing) is exactly as strong on the install-day launch.

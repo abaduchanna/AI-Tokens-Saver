@@ -154,7 +154,7 @@ fn apply_request(sessions: &mut BTreeMap<String, Session>, session_id: &str, now
 
 /// Books a conversation whose request reached Headroom but went straight to
 /// Anthropic (backend still booting, in-flight cap full), so the statusline
-/// says "Headroom on" rather than "not active: restart Claude Code", which a
+/// says "AI Tokens Saver on" rather than "not active: restart Claude Code", which a
 /// restart does not fix. Stamps `last_saved_at_ms` with `last_saved` 0: both
 /// readers flash only a nonzero saving, and eviction then sees it as recent.
 /// "compressing" stays off: nothing was compressed.
@@ -290,15 +290,15 @@ pub fn record_codex_plan_usage(windows: Vec<LabeledPlanWindow>) {
 pub(crate) fn paused_notice(reason: Option<&PricingGateReason>) -> &'static str {
     match reason {
         Some(PricingGateReason::TrialEnded) => {
-            "Headroom paused: trial ended. Upgrade in the Headroom app to resume"
+            "AI Tokens Saver paused: trial ended. Upgrade in the AI Tokens Saver app to resume"
         }
         Some(PricingGateReason::WeeklyUsageLimitReached) => {
-            "Headroom paused: weekly limit reached. Upgrade in the Headroom app to resume"
+            "AI Tokens Saver paused: weekly limit reached. Upgrade in the AI Tokens Saver app to resume"
         }
         Some(PricingGateReason::SignInRequired) => {
-            "Headroom paused: sign in to the Headroom app to resume"
+            "AI Tokens Saver paused: sign in to the AI Tokens Saver app to resume"
         }
-        _ => "Headroom paused. Open the Headroom app to resume",
+        _ => "AI Tokens Saver paused. Open the AI Tokens Saver app to resume",
     }
 }
 
@@ -311,7 +311,7 @@ pub fn set_paused(notice: Option<&str>) {
     });
 }
 
-pub(crate) const OFF_NOTICE: &str = "Headroom off. Open the Headroom app to turn it back on";
+pub(crate) const OFF_NOTICE: &str = "AI Tokens Saver off. Open the AI Tokens Saver app to turn it back on";
 
 /// Claude Code stopped (or started again) routing through Headroom. Written
 /// before returning, not on the blocking pool: a quit exits right after.
@@ -493,7 +493,7 @@ mod tests {
             None,
         ] {
             let notice = paused_notice(reason.as_ref());
-            assert!(notice.starts_with("Headroom paused"), "{notice}");
+            assert!(notice.starts_with("AI Tokens Saver paused"), "{notice}");
             // The script reads it with `"paused":"([^"]*)"`, the item prints it raw.
             assert!(
                 notice.is_ascii() && !notice.contains(['"', '\\']),

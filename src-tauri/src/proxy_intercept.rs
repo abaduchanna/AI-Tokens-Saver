@@ -167,7 +167,7 @@ static INTERCEPT_OPENCODE_REQUESTS: AtomicU64 = AtomicU64::new(0);
 static INTERCEPT_GROK_REQUESTS: AtomicU64 = AtomicU64::new(0);
 
 /// Request bytes forwarded unoptimized while the pricing gate was on, this
-/// process. Feeds the "unsaved since Headroom paused" counter in the gate
+/// process. Feeds the "unsaved since AI Tokens Saver paused" counter in the gate
 /// card: the wall is otherwise invisible from the terminal (measured
 /// 2026-09-07: 191 of 368 lapsed trials kept the app running, blocked).
 /// ponytail: in-memory, resets on relaunch; persist via usage_counters if
@@ -248,9 +248,9 @@ const READYZ_FILTER_RESET_WINDOW: Duration = Duration::from_secs(1);
 const LOCAL_CONNECTION_FILTER_HINT_TTL_SECS: u64 = 15 * 60;
 /// Says only what was measured; the dashboard links docs/troubleshooting for
 /// the per-product fixes. Those live on the website because they change faster
-/// than releases: the first in-app fix ("exclude Headroom in AdGuard") turned
+/// than releases: the first in-app fix ("exclude AI Tokens Saver in AdGuard") turned
 /// out not to work two days later, the network driver did.
-const LOCAL_CONNECTION_FILTER_HINT: &str = "Something on this computer is cutting your coding tools' connections to Headroom, so some of their requests fail. A traffic filter, antivirus or VPN is the usual cause.";
+const LOCAL_CONNECTION_FILTER_HINT: &str = "Something on this computer is cutting your coding tools' connections to AI Tokens Saver, so some of their requests fail. A traffic filter, antivirus or VPN is the usual cause.";
 
 /// Local log lines per failure kind and process before going quiet; Sentry
 /// carries the totals.
@@ -310,7 +310,7 @@ static HEADROOM_BODY_LIMIT_LAST_REPORTED: AtomicU64 = AtomicU64::new(0);
 /// (5xx is not captured). 0 = never seen.
 static UPSTREAM_TLS_INTERCEPTION_LAST_SEEN: AtomicU64 = AtomicU64::new(0);
 const UPSTREAM_TLS_INTERCEPTION_HINT_TTL_SECS: u64 = 15 * 60;
-const UPSTREAM_TLS_INTERCEPTION_HINT: &str = "Your network is intercepting secure connections, so Headroom cannot verify the AI provider's certificate and requests are failing. Point HEADROOM_CA_BUNDLE at your organization's root certificate and restart Headroom, or pause Headroom to send traffic direct. Contact support@extraheadroom.com if you need help.";
+const UPSTREAM_TLS_INTERCEPTION_HINT: &str = "Your network is intercepting secure connections, so AI Tokens Saver cannot verify the AI provider's certificate and requests are failing. Point HEADROOM_CA_BUNDLE at your organization's root certificate and restart AI Tokens Saver, or pause AI Tokens Saver to send traffic direct. Contact support@extraheadroom.com if you need help.";
 
 /// True when an upstream error body is the backend's own connection failure on
 /// certificate verification (Python ssl's `CERTIFICATE_VERIFY_FAILED`, or the

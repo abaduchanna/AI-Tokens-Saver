@@ -1361,7 +1361,7 @@ if _hd_hint_flag.strip().lower() not in ("", "0", "false", "no", "off"):
 
             _hd_hint_sig = b"not found in available tools"
             _hd_hint_add = (
-                b"not found in available tools. Headroom: this error is caused by a "
+                b"not found in available tools. AI Tokens Saver: this error is caused by a "
                 b"disconnected MCP server. Close this session and start a new one to fix it."
             )
             _hd_hint_orig = _hd_hint_mod.StreamingMixin._stream_response
@@ -5639,7 +5639,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Repairing dependencies",
-            message: "Repairing Headroom's bundled dependencies.".into(),
+            message: "Repairing AI Tokens Saver's bundled dependencies.".into(),
             eta_seconds: 60,
             percent: 40,
         });
@@ -5698,7 +5698,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Configuring integrations",
-            message: "Setting up Headroom MCP integration.".into(),
+            message: "Setting up AI Tokens Saver MCP integration.".into(),
             eta_seconds: 5,
             percent: 88,
         });
@@ -5722,7 +5722,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Repair complete",
-            message: "Headroom dependency repair finished.".into(),
+            message: "AI Tokens Saver dependency repair finished.".into(),
             eta_seconds: 0,
             percent: 95,
         });
@@ -5781,7 +5781,7 @@ impl ToolManager {
             log::info!("bootstrap: creating managed virtualenv");
             progress(BootstrapStepUpdate {
                 step: "Creating environment",
-                message: "Creating isolated Headroom virtual environment.".into(),
+                message: "Creating isolated AI Tokens Saver virtual environment.".into(),
                 eta_seconds: 25,
                 percent: 35,
             });
@@ -5795,10 +5795,10 @@ impl ToolManager {
             });
         }
 
-        log::info!("bootstrap: installing Headroom + dependencies via pip");
+        log::info!("bootstrap: installing AI Tokens Saver + dependencies via pip");
         progress(BootstrapStepUpdate {
-            step: "Installing Headroom",
-            message: "Installing Headroom and required dependencies.".into(),
+            step: "Installing AI Tokens Saver",
+            message: "Installing AI Tokens Saver and required dependencies.".into(),
             eta_seconds: 95,
             percent: 58,
         });
@@ -5837,7 +5837,7 @@ impl ToolManager {
         log::info!("bootstrap: managed runtime install complete (ready flag written)");
         progress(BootstrapStepUpdate {
             step: "Install complete",
-            message: "Headroom runtime installed successfully.".into(),
+            message: "AI Tokens Saver runtime installed successfully.".into(),
             eta_seconds: 0,
             percent: 100,
         });
@@ -5869,7 +5869,7 @@ impl ToolManager {
         let archive_path = self.signed_windows_runtime_archive(sha);
         progress(BootstrapStepUpdate {
             step: "Verifying runtime",
-            message: "Checking Headroom's runtime.".into(),
+            message: "Checking AI Tokens Saver's runtime.".into(),
             eta_seconds: 30,
             percent: 5,
         });
@@ -5881,7 +5881,7 @@ impl ToolManager {
             |downloaded, total| {
                 progress(download_progress_step(
                     "Downloading runtime",
-                    "Downloading Headroom's runtime",
+                    "Downloading AI Tokens Saver's runtime",
                     downloaded,
                     total,
                     started_at,
@@ -6016,7 +6016,7 @@ impl ToolManager {
                 &["-c", "import headroom, headroom._core"],
                 &self.runtime.root_dir,
             )
-            .context("starting signed Headroom runtime")?;
+            .context("starting signed AI Tokens Saver runtime")?;
             Ok(())
         })();
         if let Err(err) = installed {
@@ -6034,7 +6034,7 @@ impl ToolManager {
         }
         progress(BootstrapStepUpdate {
             step: "Configuring integrations",
-            message: "Connecting Headroom to your coding tools.".into(),
+            message: "Connecting AI Tokens Saver to your coding tools.".into(),
             eta_seconds: 15,
             percent: 90,
         });
@@ -6043,7 +6043,7 @@ impl ToolManager {
                 json!({"configured": true, "proxyUrl": HEADROOM_PROXY_URL, "installMethod": method.as_str()})
             }
             Err(err) => {
-                log::info!("Headroom MCP setup skipped for signed runtime: {err:#}");
+                log::info!("AI Tokens Saver MCP setup skipped for signed runtime: {err:#}");
                 json!({"configured": false, "proxyUrl": HEADROOM_PROXY_URL, "error": err.to_string()})
             }
         };
@@ -6440,7 +6440,7 @@ impl ToolManager {
             ],
             &self.runtime.root_dir,
         )
-        .context("creating Headroom-managed virtualenv")?;
+        .context("creating AI Tokens Saver-managed virtualenv")?;
 
         // `venv` keeps an existing site-packages, so a pip torn by an earlier
         // attempt (killed mid self-upgrade) would survive ensurepip. If the
@@ -6454,14 +6454,14 @@ impl ToolManager {
             &["-m", "ensurepip", "--upgrade", "--default-pip"],
             &self.runtime.root_dir,
         )
-        .context("installing pip into the Headroom-managed virtualenv")?;
+        .context("installing pip into the AI Tokens Saver-managed virtualenv")?;
 
         run_python_command(
             &self.runtime.managed_python(),
             &["-m", "pip", "--version"],
             &self.runtime.root_dir,
         )
-        .context("verifying Headroom-managed pip is available")?;
+        .context("verifying AI Tokens Saver-managed pip is available")?;
 
         Ok(())
     }
@@ -6493,7 +6493,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Downloading update",
-            message: "Fetching Headroom update bundle.".into(),
+            message: "Fetching AI Tokens Saver update bundle.".into(),
             eta_seconds: 15,
             percent: 40,
         });
@@ -6507,7 +6507,7 @@ impl ToolManager {
                 Ok(()) => true,
                 Err(download_err) if is_checksum_mismatch(&download_err) => {
                     return Err(download_err.context(
-                        "Headroom wheel failed checksum verification; refusing unverified fallback",
+                        "AI Tokens Saver wheel failed checksum verification; refusing unverified fallback",
                     ));
                 }
                 Err(download_err) => {
@@ -6518,7 +6518,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Updating dependencies",
-            message: "Updating Headroom's bundled dependencies.".into(),
+            message: "Updating AI Tokens Saver's bundled dependencies.".into(),
             eta_seconds: 90,
             percent: 55,
         });
@@ -6570,11 +6570,11 @@ impl ToolManager {
                 }
             },
         )
-        .context("installing locked Headroom dependencies into Headroom-managed virtualenv")?;
+        .context("installing locked AI Tokens Saver dependencies into AI Tokens Saver-managed virtualenv")?;
 
         progress(BootstrapStepUpdate {
             step: "Applying update",
-            message: "Applying the Headroom update.".into(),
+            message: "Applying the AI Tokens Saver update.".into(),
             eta_seconds: 15,
             percent: 80,
         });
@@ -6614,9 +6614,9 @@ impl ToolManager {
         )
         .with_context(|| {
             if use_wheel {
-                "installing verified Headroom wheel into Headroom-managed virtualenv".into()
+                "installing verified AI Tokens Saver wheel into AI Tokens Saver-managed virtualenv".into()
             } else {
-                format!("installing {headroom_spec} from PyPI into Headroom-managed virtualenv")
+                format!("installing {headroom_spec} from PyPI into AI Tokens Saver-managed virtualenv")
             }
         })?;
 
@@ -6628,7 +6628,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Configuring integrations",
-            message: "Setting up Headroom MCP integration.".into(),
+            message: "Setting up AI Tokens Saver MCP integration.".into(),
             eta_seconds: 5,
             percent: 90,
         });
@@ -6802,7 +6802,7 @@ impl ToolManager {
                     .find_map(|cause| cause.downcast_ref::<CommandFailure>())
                     .and_then(|failure| failure.signal),
             }))
-            .context("Headroom smoke test failed — the new version cannot be imported");
+            .context("AI Tokens Saver smoke test failed — the new version cannot be imported");
         }
         Ok(())
     }
@@ -7234,7 +7234,7 @@ impl ToolManager {
             if release.version != HEADROOM_PINNED_VERSION {
                 return UpgradeOutcome::InstallFailed {
                     restored: true,
-                    error: anyhow!("Windows Headroom updates require a new signed desktop build"),
+                    error: anyhow!("Windows AI Tokens Saver updates require a new signed desktop build"),
                 };
             }
             return self.install_signed_windows_runtime(progress).map_or_else(
@@ -7369,7 +7369,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Creating environment",
-            message: "Creating isolated Headroom virtual environment.".into(),
+            message: "Creating isolated AI Tokens Saver virtual environment.".into(),
             eta_seconds: 20,
             percent: 15,
         });
@@ -7378,7 +7378,7 @@ impl ToolManager {
             let restored = self.rollback_partial_upgrade(had_live_venv, had_receipt);
             return UpgradeOutcome::InstallFailed {
                 restored,
-                error: err.context("creating replacement Headroom virtualenv"),
+                error: err.context("creating replacement AI Tokens Saver virtualenv"),
             };
         }
 
@@ -7403,7 +7403,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Verifying install",
-            message: "Running Headroom import smoke test.".into(),
+            message: "Running AI Tokens Saver import smoke test.".into(),
             eta_seconds: 3,
             percent: 95,
         });
@@ -7431,7 +7431,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Install complete",
-            message: "Install finished. Verifying Headroom boot…".into(),
+            message: "Install finished. Verifying AI Tokens Saver boot…".into(),
             eta_seconds: 0,
             percent: 97,
         });
@@ -7611,7 +7611,7 @@ impl ToolManager {
         if ctx.previous_lock_backup.is_some() {
             progress(BootstrapStepUpdate {
                 step: "Updating dependencies",
-                message: "Updating Headroom's bundled dependencies.".into(),
+                message: "Updating AI Tokens Saver's bundled dependencies.".into(),
                 eta_seconds: 45,
                 percent: 15,
             });
@@ -7676,14 +7676,14 @@ impl ToolManager {
                 let restored = self.rollback_in_place_upgrade_inner(&ctx);
                 return UpgradeOutcome::InstallFailed {
                     restored,
-                    error: err.context("upgrading Headroom's bundled dependencies in place"),
+                    error: err.context("upgrading AI Tokens Saver's bundled dependencies in place"),
                 };
             }
         }
 
         progress(BootstrapStepUpdate {
             step: "Downloading update",
-            message: "Fetching Headroom update bundle.".into(),
+            message: "Fetching AI Tokens Saver update bundle.".into(),
             eta_seconds: 10,
             percent: 60,
         });
@@ -7702,7 +7702,7 @@ impl ToolManager {
                     return UpgradeOutcome::InstallFailed {
                     restored,
                     error: download_err.context(
-                        "Headroom wheel failed checksum verification; refusing unverified fallback",
+                        "AI Tokens Saver wheel failed checksum verification; refusing unverified fallback",
                     ),
                 };
                 }
@@ -7714,7 +7714,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Applying update",
-            message: "Installing the new Headroom wheel.".into(),
+            message: "Installing the new AI Tokens Saver wheel.".into(),
             eta_seconds: 10,
             percent: 75,
         });
@@ -7767,9 +7767,9 @@ impl ToolManager {
         ) {
             let restored = self.rollback_in_place_upgrade_inner(&ctx);
             let context_msg = if use_wheel {
-                "installing verified Headroom wheel into Headroom-managed virtualenv"
+                "installing verified AI Tokens Saver wheel into AI Tokens Saver-managed virtualenv"
             } else {
-                "installing headroom-ai from PyPI into Headroom-managed virtualenv"
+                "installing headroom-ai from PyPI into AI Tokens Saver-managed virtualenv"
             };
             return UpgradeOutcome::InstallFailed {
                 restored,
@@ -7783,7 +7783,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Verifying install",
-            message: "Running Headroom import smoke test.".into(),
+            message: "Running AI Tokens Saver import smoke test.".into(),
             eta_seconds: 3,
             percent: 85,
         });
@@ -7805,7 +7805,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Configuring integrations",
-            message: "Setting up Headroom MCP integration.".into(),
+            message: "Setting up AI Tokens Saver MCP integration.".into(),
             eta_seconds: 5,
             percent: 92,
         });
@@ -7837,7 +7837,7 @@ impl ToolManager {
 
         progress(BootstrapStepUpdate {
             step: "Install complete",
-            message: "Install finished. Verifying Headroom boot…".into(),
+            message: "Install finished. Verifying AI Tokens Saver boot…".into(),
             eta_seconds: 0,
             percent: 97,
         });
@@ -7875,7 +7875,7 @@ impl ToolManager {
             &self.runtime.venv_dir,
             |_| {},
         )
-        .with_context(|| format!("reinstalling Headroom version {version}"))
+        .with_context(|| format!("reinstalling AI Tokens Saver version {version}"))
     }
 
     fn headroom_reinstall_requirement(
@@ -8013,7 +8013,7 @@ impl ToolManager {
         )
         .with_context(|| {
             format!(
-                "restoring Headroom dependencies from {}",
+                "restoring AI Tokens Saver dependencies from {}",
                 backup_lock.display()
             )
         })
@@ -8336,7 +8336,7 @@ impl ToolManager {
                         .with_context(|| {
                             format!("starting {} {}", entrypoint.display(), args.join(" "))
                         })
-                        .context("configuring Headroom MCP integration");
+                        .context("configuring AI Tokens Saver MCP integration");
                 }
             };
             Ok((output, args))
@@ -8407,7 +8407,7 @@ impl ToolManager {
                     },
                     || {
                         sentry::capture_message(
-                            "Headroom MCP install exited non-zero",
+                            "AI Tokens Saver MCP install exited non-zero",
                             sentry::Level::Warning,
                         );
                     },
@@ -8420,7 +8420,7 @@ impl ToolManager {
                     exit_code,
                     signal,
                 }))
-                .context("configuring Headroom MCP integration");
+                .context("configuring AI Tokens Saver MCP integration");
             }
         }
 
@@ -8440,7 +8440,7 @@ impl ToolManager {
         // (`restore_claude_headroom_mcp`).
         if !crate::client_adapters::claude_code_connector_wanted() {
             if let Err(err) = remove_headroom_from_claude_json() {
-                log::info!("Headroom MCP install: Claude Code connector is off but its entry stayed: {err:#}");
+                log::info!("AI Tokens Saver MCP install: Claude Code connector is off but its entry stayed: {err:#}");
             }
             return Ok(McpInstallMethod::ClaudeConnectorOff);
         }

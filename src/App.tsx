@@ -3848,7 +3848,7 @@ export default function App() {
         return 13;
       case "Creating environment":
         return 17;
-      case "Installing Headroom":
+      case "Installing AI Tokens Saver":
         return 20;
       case "Finalizing":
         return 4;

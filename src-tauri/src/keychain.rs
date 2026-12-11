@@ -315,7 +315,7 @@ mod platform {
             // errSecAuthFailed
             -25293 => " macOS denied keychain access for Headroom. If this Mac is company-managed, your MDM profile may restrict keychain use.",
             // errSecMissingEntitlement
-            -34018 => " This build is missing a keychain entitlement. Reinstalling Headroom usually fixes this.",
+            -34018 => " This build is missing a keychain entitlement. Reinstalling AI Tokens Saver usually fixes this.",
             _ => "",
         };
         Err(format!(

@@ -86,7 +86,9 @@ const UPDATER_PUBLIC_KEY: Option<&str> = option_env!("HEADROOM_UPDATER_PUBLIC_KE
 const UPDATER_ENDPOINTS: Option<&str> = option_env!("HEADROOM_UPDATER_ENDPOINTS");
 const UPDATER_STAGING_ENDPOINTS: Option<&str> = option_env!("HEADROOM_UPDATER_STAGING_ENDPOINTS");
 const SENTRY_DSN: Option<&str> = option_env!("HEADROOM_SENTRY_DSN");
+#[allow(dead_code)]
 const DEFAULT_UPDATER_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk3QkUyNEU0MjVBMkRDM0MKUldRODNLSWw1Q1MrbC93MitlYTVoUXViSXJQNGVQWDdBRXA0Qkl4WGtpSEttNm5YTDB3QWtncEoK";
+#[allow(dead_code)]
 const DEFAULT_UPDATER_ENDPOINT: &str =
     "https://github.com/gglucass/headroom-desktop/releases/latest/download/latest.json";
 /// Cadence of the background pricing loop. It only fetches when nothing
@@ -9261,7 +9263,7 @@ fn resolve_release_updater_config(
     configured_pubkey: Option<&str>,
     configured_stable: Option<&str>,
     configured_staging: Option<&str>,
-    debug_assertions: bool,
+    _debug_assertions: bool,
 ) -> Result<Option<ReleaseUpdaterConfig>, String> {
     let configured_pubkey = configured_pubkey
         .map(str::trim)
@@ -9289,14 +9291,9 @@ fn resolve_release_updater_config(
             "HEADROOM_UPDATER_ENDPOINTS is configured, but HEADROOM_UPDATER_PUBLIC_KEY is missing."
                 .to_string(),
         ),
-        (None, None) => {
-            if debug_assertions {
-                Ok(None)
-            } else {
-                build_release_updater_config(DEFAULT_UPDATER_PUBLIC_KEY, DEFAULT_UPDATER_ENDPOINT)
-                    .map(Some)
-            }
-        }
+        // Fork build: no updater feed. Upstream's pubkey and endpoint are never
+        // used, so upstream releases cannot replace this app.
+        (None, None) => Ok(None),
     }
 }
 
@@ -12336,7 +12333,7 @@ fn spawn_proxy_watchdog(app: AppHandle) {
                 if auto_pause_failed == 0 {
                     let _ = show_notification_impl(
                         &app,
-                        "Headroom paused",
+                        "AI Tokens Saver paused",
                         &auto_pause_notification_body(startup_error.as_deref()),
                         Some("connectors".into()),
                     );
@@ -14291,12 +14288,11 @@ mod tests {
     }
 
     #[test]
-    fn resolve_release_updater_config_returns_default_feed_when_nothing_configured_in_release() {
+    fn resolve_release_updater_config_is_disabled_when_nothing_configured_in_release() {
         let config = resolve_release_updater_config("0.3.0", false, None, None, None, false)
-            .expect("config")
-            .expect("Some(config)");
+            .expect("config");
 
-        assert_eq!(config.endpoints[0].as_str(), DEFAULT_UPDATER_ENDPOINT);
+        assert!(config.is_none());
     }
 
     #[test]

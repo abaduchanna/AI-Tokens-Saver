@@ -59,7 +59,7 @@ fn run(script: &Path, args: Vec<OsString>) -> i32 {
         .and_then(script_interpreter)
     else {
         eprintln!(
-            "Headroom's VS Code wrapper is incomplete ({} names no Python). Open Headroom to repair it.",
+            "AI Tokens Saver's VS Code wrapper is incomplete ({} names no Python). Open AI Tokens Saver to repair it.",
             script.display()
         );
         return 1;

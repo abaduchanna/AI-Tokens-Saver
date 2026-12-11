@@ -194,7 +194,7 @@ fn is_transient_transport_error(err: &reqwest::Error) -> bool {
 fn transport_failure(action: &str, err: &reqwest::Error) -> String {
     if is_local_filter_drop(err) {
         return format!(
-            "Could not {action}: {FILTER_DROP_HINT} Allow Headroom in it and try again."
+            "Could not {action}: {FILTER_DROP_HINT} Allow AI Tokens Saver in it and try again."
         );
     }
     let kind = if err.is_timeout() {
@@ -208,7 +208,7 @@ fn transport_failure(action: &str, err: &reqwest::Error) -> String {
 }
 
 const FILTER_DROP_HINT: &str =
-    "a firewall or network filter on this Mac is blocking Headroom from reaching extraheadroom.com.";
+    "a firewall or network filter on this Mac is blocking AI Tokens Saver from reaching extraheadroom.com.";
 
 /// RUST-78: a macOS content filter that drops a flow defuncts the socket, and
 /// XNU's `sodefunct` sets `so_error = EBADF`, so the connect fails with "Bad
@@ -400,7 +400,7 @@ fn end_session_on_401(action: &str, response: &reqwest::blocking::Response) -> R
         return Err(msg);
     }
     clear_session_token()?;
-    Err("Your Headroom session expired. Sign in again.".into())
+    Err("Your AI Tokens Saver session expired. Sign in again.".into())
 }
 
 fn is_json_response(response: &reqwest::blocking::Response) -> bool {
@@ -1520,7 +1520,7 @@ fn codex_plan_gate(
             nudge_level: u8::MAX,
             gate_reason: Some(PricingGateReason::TrialEnded),
             gate_message:
-                "Your Headroom trial has ended. Upgrade to keep Headroom optimizing Codex.".into(),
+                "Your AI Tokens Saver trial has ended. Upgrade to keep AI Tokens Saver optimizing Codex.".into(),
             nudge_thresholds_percent: nudges_display,
             disable_threshold_percent: disable_display,
         },
@@ -1532,7 +1532,7 @@ fn codex_plan_gate(
                 .then_some(PricingGateReason::CodexWeeklyUsageLimitReached);
             let gate_message = match decision.outcome {
                 WeeklyGateOutcome::Paused { weekly_usage } => format!(
-                    "Headroom is paused because you've reached {:.1}% of weekly Codex usage. Upgrade to raise your limit.",
+                    "AI Tokens Saver is paused because you've reached {:.1}% of weekly Codex usage. Upgrade to raise your limit.",
                     weekly_usage
                 ),
                 WeeklyGateOutcome::Nudging {
@@ -1544,11 +1544,11 @@ fn codex_plan_gate(
                     first_nudge,
                     disable,
                 } => format!(
-                    "Headroom is active. It will start nudging at {:.1}% and pause at {:.1}% of weekly Codex usage for your detected plan.",
+                    "AI Tokens Saver is active. It will start nudging at {:.1}% and pause at {:.1}% of weekly Codex usage for your detected plan.",
                     first_nudge, disable
                 ),
                 WeeklyGateOutcome::NoData => {
-                    "Send a Codex prompt through Headroom to sync your current weekly usage window."
+                    "Send a Codex prompt through AI Tokens Saver to sync your current weekly usage window."
                         .into()
                 }
             };
@@ -1571,7 +1571,7 @@ fn codex_plan_gate(
                     format!("Codex weekly usage is at {weekly_usage:.0}% of the current window.")
                 }
                 None => {
-                    "Send a Codex prompt through Headroom to sync your current weekly usage window."
+                    "Send a Codex prompt through AI Tokens Saver to sync your current weekly usage window."
                         .into()
                 }
             };
@@ -1823,7 +1823,7 @@ fn send_activation_request(
         }
 
         return result.map_err(|err| {
-            let msg = transport_failure("activate Headroom desktop access", &err);
+            let msg = transport_failure("activate AI Tokens Saver desktop access", &err);
             capture_transport_failure("account-activate", &msg, &err);
             msg
         });
@@ -1863,16 +1863,16 @@ pub(crate) fn activate_account_with_retry_backoff(
     retry_backoff: std::time::Duration,
 ) -> Result<HeadroomPricingStatus, String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before activating desktop access.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before activating desktop access.".to_string())?;
     let identity = IdentityPayload::for_state(state);
     let payload = serde_json::json!({ "lifetime_tokens_saved": lifetime_tokens_saved });
     let response = send_activation_request(&identity, &token, base_url, &payload, retry_backoff)?;
 
-    end_session_on_401("activate Headroom desktop access", &response)?;
+    end_session_on_401("activate AI Tokens Saver desktop access", &response)?;
 
     if !response.status().is_success() {
         let status = response.status().as_u16();
-        let msg = format!("Could not activate Headroom desktop access (status {status}).");
+        let msg = format!("Could not activate AI Tokens Saver desktop access (status {status}).");
         if status >= 500 {
             capture_http_status("account-activate", &msg, status);
         }
@@ -1884,14 +1884,14 @@ pub(crate) fn activate_account_with_retry_backoff(
     // (Sentry RUST-58). Splitting them makes the serde error name the field
     // and lets us see the raw body when the server didn't send JSON at all.
     let raw = response.text().map_err(|err| {
-        let msg = format!("Could not read Headroom activation response: {err}");
+        let msg = format!("Could not read AI Tokens Saver activation response: {err}");
         if !is_transient_transport_error(&err) {
             sentry::capture_message(&msg, sentry::Level::Error);
         }
         msg
     })?;
     let body: RemoteAccountEnvelope = serde_json::from_str(&raw).map_err(|err| {
-        let msg = format!("Could not parse Headroom activation response: {err}");
+        let msg = format!("Could not parse AI Tokens Saver activation response: {err}");
         sentry::with_scope(
             |scope| {
                 // Serde errors vary by line/column; one fingerprint keeps them
@@ -2245,7 +2245,7 @@ pub(crate) fn create_checkout_session_with_base_url(
     base_url: &str,
 ) -> Result<String, String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before starting checkout.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before starting checkout.".to_string())?;
     let response = http_client()?
         .post(join_url(base_url, "desktop/checkout"))
         .header("Authorization", format!("Bearer {token}"))
@@ -2293,7 +2293,7 @@ pub(crate) fn change_subscription_plan_with_base_url(
     base_url: &str,
 ) -> Result<(), String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before changing your plan.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before changing your plan.".to_string())?;
     let response = http_client()?
         .post(join_url(base_url, "desktop/subscriptions/change_plan"))
         .header("Authorization", format!("Bearer {token}"))
@@ -2327,7 +2327,7 @@ pub fn reactivate_subscription() -> Result<(), String> {
 
 pub(crate) fn reactivate_subscription_with_base_url(base_url: &str) -> Result<(), String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before reactivating your plan.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before reactivating your plan.".to_string())?;
     let response = http_client()?
         .post(join_url(base_url, "desktop/subscriptions/reactivate"))
         .header("Authorization", format!("Bearer {token}"))
@@ -2358,7 +2358,7 @@ pub fn apply_referral_code(code: &str) -> Result<(), String> {
 
 pub(crate) fn apply_referral_code_with_base_url(base_url: &str, code: &str) -> Result<(), String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before adding a referral code.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before adding a referral code.".to_string())?;
     let response = http_client()?
         .post(join_url(base_url, "desktop/account/referral"))
         .header("Authorization", format!("Bearer {token}"))
@@ -2392,7 +2392,7 @@ pub(crate) fn get_billing_portal_url_with_base_url(
     target: Option<&str>,
 ) -> Result<String, String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before accessing billing.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before accessing billing.".to_string())?;
     let mut request = http_client()?
         .get(join_url(base_url, "desktop/billing_portal"))
         .header("Authorization", format!("Bearer {token}"));
@@ -2435,7 +2435,7 @@ pub(crate) fn submit_cancellation_intent_with_base_url(
     note: &str,
 ) -> Result<(), String> {
     let token = read_session_token()?
-        .ok_or_else(|| "Sign in to Headroom before managing your plan.".to_string())?;
+        .ok_or_else(|| "Sign in to AI Tokens Saver before managing your plan.".to_string())?;
     let response = http_client()?
         .post(join_url(base_url, "desktop/cancellation_intent"))
         .header("Authorization", format!("Bearer {token}"))
@@ -2584,10 +2584,10 @@ fn evaluate_pricing_status_with_mismatch(
             } else {
                 recommended_subscription_tier = tier_mismatch.as_ref().map(|m| m.recommended_tier);
                 gate_message =
-                    "Headroom subscription active. Optimization stays fully enabled.".into();
+                    "AI Tokens Saver subscription active. Optimization stays fully enabled.".into();
             }
         } else if account.trial_active {
-            gate_message = "Your Headroom trial is active with unlimited optimization.".into();
+            gate_message = "Your AI Tokens Saver trial is active with unlimited optimization.".into();
         } else if account.grandfathered {
             // Grandfathered early adopter: capped free tier instead of the hard
             // block, metered by Claude plan tier via the shared gate (Free ->
@@ -2618,12 +2618,12 @@ fn evaluate_pricing_status_with_mismatch(
             gate_reason = Some(PricingGateReason::TrialEnded);
             recommended_subscription_tier = headroom_tier_for_claude_plan(&claude.plan_tier);
             gate_message =
-                "Your Headroom trial has ended. Upgrade to keep Headroom optimizing your prompts."
+                "Your AI Tokens Saver trial has ended. Upgrade to keep AI Tokens Saver optimizing your prompts."
                     .into();
         }
     } else if authenticated {
         gate_message =
-            "Headroom account connected, but pricing status could not be synced right now. Optimization stays enabled for now."
+            "AI Tokens Saver account connected, but pricing status could not be synced right now. Optimization stays enabled for now."
                 .into();
     } else {
         gate_message = "Sign in within 72 hours of first launch to keep using Headroom.".into();
@@ -3041,7 +3041,7 @@ fn paid_plan_gate(
         .then_some(PricingGateReason::WeeklyUsageLimitReached);
     let gate_message = match decision.outcome {
         WeeklyGateOutcome::Paused { weekly_usage } => format!(
-            "Headroom is paused because you've reached {:.1}% of weekly Claude usage. Upgrade to raise your limit.",
+            "AI Tokens Saver is paused because you've reached {:.1}% of weekly Claude usage. Upgrade to raise your limit.",
             weekly_usage
         ),
         WeeklyGateOutcome::Nudging {
@@ -3053,10 +3053,10 @@ fn paid_plan_gate(
             first_nudge,
             disable,
         } => format!(
-            "Headroom is active. It will start nudging at {:.1}% and pause at {:.1}% of weekly Claude usage for your detected plan.",
+            "AI Tokens Saver is active. It will start nudging at {:.1}% and pause at {:.1}% of weekly Claude usage for your detected plan.",
             first_nudge, disable
         ),
-        WeeklyGateOutcome::NoData => "Headroom is active. Send a Claude Code message through Headroom to sync your current weekly usage and pricing threshold.".into(),
+        WeeklyGateOutcome::NoData => "AI Tokens Saver is active. Send a Claude Code message through AI Tokens Saver to sync your current weekly usage and pricing threshold.".into(),
     };
 
     PaidPlanGate {
@@ -3076,15 +3076,15 @@ fn paid_plan_gate(
 fn format_nudge_message(product: &str, weekly_usage: f64, disable: f64, level: u8) -> String {
     match level {
         1 => format!(
-            "You're at {:.1}% of weekly {product} usage. Upgrade to keep Headroom optimizing past {:.1}%.",
+            "You're at {:.1}% of weekly {product} usage. Upgrade to keep AI Tokens Saver optimizing past {:.1}%.",
             weekly_usage, disable
         ),
         2 => format!(
-            "You're at {:.1}% of weekly {product} usage. Headroom pauses at {:.1}% on your plan. Upgrade to keep going.",
+            "You're at {:.1}% of weekly {product} usage. AI Tokens Saver pauses at {:.1}% on your plan. Upgrade to keep going.",
             weekly_usage, disable
         ),
         _ => format!(
-            "You're at {:.1}% of weekly {product} usage. Headroom will pause at {:.1}%. Upgrade now to keep it running.",
+            "You're at {:.1}% of weekly {product} usage. AI Tokens Saver will pause at {:.1}%. Upgrade now to keep it running.",
             weekly_usage, disable
         ),
     }
@@ -4067,13 +4067,13 @@ fn merge_background_account_sync(
                 return (
                     false,
                     None,
-                    Some("Your Headroom session has expired. Please sign in again.".into()),
+                    Some("Your AI Tokens Saver session has expired. Please sign in again.".into()),
                 );
             }
             (
                 true,
                 None,
-                Some("Headroom account connected, but your plan details could not be refreshed. Sign in again if this keeps happening.".into()),
+                Some("AI Tokens Saver account connected, but your plan details could not be refreshed. Sign in again if this keeps happening.".into()),
             )
         }
         // Network failures carry no evidence about the session; never count
@@ -4082,7 +4082,7 @@ fn merge_background_account_sync(
             true,
             None,
             Some(
-                "Headroom account connected, but your plan details are unavailable right now."
+                "AI Tokens Saver account connected, but your plan details are unavailable right now."
                     .into(),
             ),
         ),
@@ -4091,7 +4091,7 @@ fn merge_background_account_sync(
             true,
             None,
             Some(format!(
-                "Headroom account connected, but {FILTER_DROP_HINT}"
+                "AI Tokens Saver account connected, but {FILTER_DROP_HINT}"
             )),
         ),
     }

@@ -36,7 +36,7 @@ const HEADROOM_ENABLE_TOOL_SEARCH_VALUE: &str = "true";
 const CLAUDE_REMOTE_CONTROL_SETTINGS_OVERRIDE: &str =
     r#"{"env":{"ANTHROPIC_BASE_URL":"https://api.anthropic.com"}}"#;
 const CLAUDE_REMOTE_CONTROL_COMMAND_MARKER: &str =
-    "<!-- managed by Headroom Desktop -- do not edit -->";
+    "<!-- managed by AI Tokens Saver Desktop -- do not edit -->";
 const HEADROOM_OPENAI_BASE_URL: &str = "http://127.0.0.1:6767/v1";
 const HEADROOM_GROK_PROXY_BASE_URL: &str = "http://127.0.0.1:6767/v1";
 const ZSH_PROFILE_FILE: &str = ".zprofile";
@@ -774,7 +774,7 @@ fn apply_client_setup_once(client_id: &str) -> Result<ClientSetupResult> {
             // The restart hint lives on the connector row, not here.
             if normalized_setup_id(client_id) == "codex_cli" {
                 steps.push(
-                    "In the Codex CLI, run /hooks and trust the Headroom guard so it can warn you if routing breaks."
+                    "In the Codex CLI, run /hooks and trust the AI Tokens Saver guard so it can warn you if routing breaks."
                         .into(),
                 );
             }
@@ -815,7 +815,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
                 );
             }
             if rtk_path_ok {
-                checks.push("Found Headroom-managed RTK PATH export in shell profiles.".into());
+                checks.push("Found AI Tokens Saver-managed RTK PATH export in shell profiles.".into());
             }
             if claude_settings_ok {
                 checks.push(
@@ -825,7 +825,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
             }
             if rtk_hook_ok {
                 checks.push(
-                    "Found Headroom-managed RTK Claude hook in ~/.claude/settings.json.".into(),
+                    "Found AI Tokens Saver-managed RTK Claude hook in ~/.claude/settings.json.".into(),
                 );
             }
             if !claude_settings_ok {
@@ -842,7 +842,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
             let rtk_required = !state.rtk_disabled && default_headroom_rtk_path().exists();
             if rtk_required && !rtk_hook_ok {
                 failures.push(
-                    "Headroom-managed RTK Claude hook was not found in ~/.claude/settings.json."
+                    "AI Tokens Saver-managed RTK Claude hook was not found in ~/.claude/settings.json."
                         .into(),
                 );
             }
@@ -858,7 +858,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
                 failures.push(CLAUDE_GUARD_SCRIPT_MISSING.into());
             } else if claude_guard_registered()? {
                 checks.push(
-                    "Found Headroom routing guard registered in ~/.claude/settings.json.".into(),
+                    "Found AI Tokens Saver routing guard registered in ~/.claude/settings.json.".into(),
                 );
             } else if claude_guard_registered_any_interpreter()? {
                 checks.push(CLAUDE_GUARD_STALE_COMMAND.into());
@@ -890,11 +890,11 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
             }
             if toml_ok {
                 checks
-                    .push("Found Headroom-managed provider block in ~/.codex/config.toml.".into());
+                    .push("Found AI Tokens Saver-managed provider block in ~/.codex/config.toml.".into());
             }
             if !toml_ok {
                 failures.push(
-                    "Headroom-managed provider block in ~/.codex/config.toml is missing or stale (e.g. Codex login state changed since it was written).".into(),
+                    "AI Tokens Saver-managed provider block in ~/.codex/config.toml is missing or stale (e.g. Codex login state changed since it was written).".into(),
                 );
             }
             // Same three cases as the Claude guard (RUST-KA was RUST-GS for
@@ -904,7 +904,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
                 failures.push(CODEX_GUARD_SCRIPT_MISSING.into());
             } else if codex_guard_registered()? {
                 checks
-                    .push("Found Headroom routing guard registered in ~/.codex/hooks.json.".into());
+                    .push("Found AI Tokens Saver routing guard registered in ~/.codex/hooks.json.".into());
             } else if codex_guard_registered_any_interpreter()? {
                 checks.push(CODEX_GUARD_STALE_COMMAND.into());
             } else {
@@ -960,11 +960,11 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
                 );
             }
             if toml_ok {
-                checks.push("Found Headroom-managed proxy block in ~/.grok/config.toml.".into());
+                checks.push("Found AI Tokens Saver-managed proxy block in ~/.grok/config.toml.".into());
             }
             if !toml_ok {
                 failures.push(
-                    "Headroom-managed proxy block was not found in ~/.grok/config.toml.".into(),
+                    "AI Tokens Saver-managed proxy block was not found in ~/.grok/config.toml.".into(),
                 );
             }
             if !shell_ok {
@@ -977,7 +977,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
         "opencode" => {
             if opencode_provider_block_matches()? {
                 checks.push(
-                    "Found Headroom proxy base URLs for the anthropic and openai providers in OpenCode's config."
+                    "Found AI Tokens Saver proxy base URLs for the anthropic and openai providers in OpenCode's config."
                         .into(),
                 );
             } else {
@@ -993,7 +993,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
     // attests only to "we wrote everything we needed to write".
     let proxy_reachable = is_headroom_proxy_reachable();
     if proxy_reachable {
-        checks.push("Headroom proxy is reachable on 127.0.0.1:6767.".into());
+        checks.push("AI Tokens Saver proxy is reachable on 127.0.0.1:6767.".into());
     }
 
     Ok(ClientSetupVerification {
@@ -1201,7 +1201,7 @@ fn repair_client_setup_now(client_id: &str) -> bool {
     // build's scripts and hooks expect. Re-apply so an update carries them.
     if let Some(stale) = stale_setup_version(client_id) {
         broken.push(format!(
-            "Managed files were written by Headroom {stale}; running {}.",
+            "Managed files were written by AI Tokens Saver {stale}; running {}.",
             env!("CARGO_PKG_VERSION")
         ));
     }
@@ -1908,7 +1908,7 @@ static CLIENTS_UNWIRED_FOR_PORT_HOLDER: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
 /// Why a wiring or provider save is refused while the port-holder unwire holds.
-pub const PORT_HOLDER_REFUSAL: &str = "Another program is holding Headroom's port 6767. Headroom reconnects your coding tools once it is free; try again then.";
+pub const PORT_HOLDER_REFUSAL: &str = "Another program is holding AI Tokens Saver's port 6767. AI Tokens Saver reconnects your coding tools once it is free; try again then.";
 
 /// Whether the clients are off because an unidentified listener holds 6767.
 pub fn clients_unwired_for_port_holder() -> bool {
@@ -21148,7 +21148,7 @@ printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDe
         };
         std::fs::write(&state, serde_json::to_string(&paused).unwrap()).unwrap();
         let notice =
-            "\x1b[33mHeadroom paused: trial ended. Upgrade in the Headroom app to resume\x1b[0m";
+            "\x1b[33mAI Tokens Saver paused: trial ended. Upgrade in the AI Tokens Saver app to resume\x1b[0m";
         assert_eq!(
             render(r#"{"session_id":"aaaa-just-saved"}"#),
             format!("{notice}\n")
@@ -21176,7 +21176,7 @@ printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDe
         std::fs::write(&state, serde_json::to_string(&off).unwrap()).unwrap();
         assert_eq!(
             render(r#"{"session_id":"aaaa-just-saved"}"#),
-            "\x1b[33mHeadroom off. Open the Headroom app to turn it back on\x1b[0m\n"
+            "\x1b[33mAI Tokens Saver off. Open the AI Tokens Saver app to turn it back on\x1b[0m\n"
         );
 
         // Silent once the app is gone: the line outlives a quit.
