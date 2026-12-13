@@ -1,0 +1,8 @@
+build/
+dist/
+installer/
+__pycache__/
+*.spec
+bench/corpus.jsonl
+bench/hr_run.log
+bench/*.png

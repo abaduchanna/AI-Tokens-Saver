@@ -1,0 +1,21 @@
+{
+ "counter": "tiktoken cl100k_base",
+ "sessions": 4,
+ "turns": 20,
+ "rows": [
+  {
+   "engine": "AI Token Saver",
+   "input_tokens": 3726969,
+   "output_tokens": 1368035,
+   "saved_pct": 63.3,
+   "seconds": 18.8
+  },
+  {
+   "engine": "Headroom 0.45.0 / coding",
+   "input_tokens": 3726969,
+   "output_tokens": 3686531,
+   "saved_pct": 1.1,
+   "seconds": 75.9
+  }
+ ]
+}

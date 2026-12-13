@@ -1,0 +1,14 @@
+{
+ "safe": {
+  "messages_only_pct": 63.3,
+  "with_fixed_prefix_pct": 43.1
+ },
+ "balanced": {
+  "messages_only_pct": 69.7,
+  "with_fixed_prefix_pct": 47.5
+ },
+ "max": {
+  "messages_only_pct": 78.0,
+  "with_fixed_prefix_pct": 53.1
+ }
+}
