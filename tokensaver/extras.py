@@ -85,7 +85,7 @@ CATALOG = [
           detect_mcp="serena"),
     Extra("codebase-memory", "Codebase Memory", "MCP server that indexes your codebase into a knowledge graph, so structure questions are answered from the graph.",
           "https://github.com/DeusData/codebase-memory-mcp", ("npm",),
-          install=[["npm", "install", "-g", "codebase-memory-mcp"],
+          install=[["npm", "install", "-g", "--allow-scripts=codebase-memory-mcp", "codebase-memory-mcp"],
                    ["codebase-memory-mcp", "install", "-y"]],
           uninstall=[["codebase-memory-mcp", "uninstall", "-y"],
                      ["npm", "uninstall", "-g", "codebase-memory-mcp"]],
@@ -173,12 +173,37 @@ def status(e: Extra, plugins: str | None = None) -> str:
     return "not-installed"
 
 
+WINGET_OK = {-1978335189, -1978335135}    # 0x8A15002B no newer version, 0x8A150061 already installed
+HINT_448 = ("\nWindows blocked a folder link (os error 448): this app was started by the installer. "
+            "Close it, start AI Token Saver from the Start menu, and retry.")
+
+
+def _refresh_path() -> None:
+    """Pick up PATH entries added by an installer that ran after this app started."""
+    if sys.platform != "win32":
+        return
+    import os
+    import winreg
+    keys = ((winreg.HKEY_CURRENT_USER, "Environment"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"))
+    have = os.environ.get("PATH", "").split(os.pathsep)
+    for root, sub in keys:
+        try:
+            with winreg.OpenKey(root, sub) as k:
+                val = os.path.expandvars(winreg.QueryValueEx(k, "Path")[0])
+        except OSError:
+            continue
+        have += [p for p in val.split(os.pathsep) if p and p not in have]
+    os.environ["PATH"] = os.pathsep.join(have)
+
+
 def _run(steps, runner=None) -> tuple[bool, str]:
     out = []
     for st in steps:
         if callable(st):
             out.append(st())
             continue
+        _refresh_path()
         exe = shutil.which(st[0])
         if exe is None:
             out.append(f"$ {' '.join(st)}\n'{st[0]}' not found on PATH")
@@ -192,8 +217,8 @@ def _run(steps, runner=None) -> tuple[bool, str]:
                                stdin=subprocess.DEVNULL)
             code, text = r.returncode, (r.stdout or "") + (r.stderr or "")
         out.append(f"$ {' '.join(st)}\n{text.strip()[-1200:]}")
-        if code != 0:
-            out.append(f"exit code {code}")
+        if code != 0 and not (st[0] == "winget" and code in WINGET_OK):
+            out.append(f"exit code {code}" + (HINT_448 if "os error 448" in text else ""))
             return False, "\n".join(out)
     return True, "\n".join(out)
 

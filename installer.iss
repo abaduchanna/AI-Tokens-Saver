@@ -1,5 +1,5 @@
 #define AppName "AI Token Saver"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 
 [Setup]
 AppId={{5C0A7E21-93B4-4F6D-8E17-A2D9F4B1C650}
@@ -19,6 +19,9 @@ UninstallDisplayIcon={app}\AITokenSaver.exe
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=force
+; Setup/Uninstall enable RedirectionGuard and child processes inherit it. uv then fails on its
+; python junctions (os error 448) when the app is started by Setup or removes add-ons on uninstall.
+RedirectionGuard=no
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked

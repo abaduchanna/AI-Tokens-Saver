@@ -53,6 +53,28 @@ class T_(unittest.TestCase):
         finally:
             X.shutil.which = real
 
+    def test_winget_already_installed_is_ok(self):
+        real = X.shutil.which
+        X.shutil.which = lambda n: "C:/fake/" + n
+        try:
+            codes = iter([-1978335189, 0])
+            ok, log = X.install(X.BY_ID["rtk"], lambda a: (next(codes), "up to date"))
+            self.assertTrue(ok, log)
+        finally:
+            X.shutil.which = real
+
+    def test_448_gets_hint(self):
+        real = X.shutil.which
+        X.shutil.which = lambda n: "C:/fake/" + n
+        try:
+            ok, log = X.install(X.BY_ID["markitdown"], lambda a: (2, "failed (os error 448)"))
+            self.assertFalse(ok); self.assertIn("Start menu", log)
+        finally:
+            X.shutil.which = real
+
+    def test_codebase_memory_allows_install_script(self):
+        self.assertIn("--allow-scripts=codebase-memory-mcp", X.BY_ID["codebase-memory"].install[0])
+
     def test_missing_tool(self):
         real = X.shutil.which
         X.shutil.which = lambda n: None
