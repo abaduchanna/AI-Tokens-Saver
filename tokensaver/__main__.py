@@ -52,12 +52,17 @@ def selftest() -> int:
 
 def uninstall() -> int:
     """Run by the uninstaller: undo every config change, stop the proxy."""
-    from . import app, integrate
+    from . import app, extras, integrate
     port = config.load_settings()["port"]
     for fn in (lambda: integrate.disconnect_claude(port), integrate.disconnect_codex,
                lambda: app.set_autostart(False), lambda: proxy.stop(port)):
         try:
             fn()
+        except Exception:
+            pass
+    for eid in sorted(extras.ours()):          # only what this app installed
+        try:
+            extras.uninstall(extras.BY_ID[eid])
         except Exception:
             pass
     return 0

@@ -7,16 +7,18 @@ import sys
 import time
 import traceback
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+import threading
+
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (QAction, QBrush, QColor, QFont, QIcon, QPainter, QPainterPath,
                            QPen, QPixmap)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFrame,
                                QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox,
                                QPushButton, QSizePolicy, QStackedWidget, QSystemTrayIcon,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
-                               QHeaderView, QAbstractItemView)
+                               QHeaderView, QAbstractItemView, QScrollArea, QPlainTextEdit)
 
-from . import config, integrate, proxy
+from . import config, extras, integrate, proxy
 
 BG, PANEL, PANEL2, LINE = "#0b1220", "#111a2e", "#16213a", "#22304d"
 TEXT, MUTED, ACCENT, ACCENT2, WARN = "#e6edf7", "#8a9bb8", "#34d399", "#10b981", "#f59e0b"
@@ -146,6 +148,11 @@ class Chart(QWidget):
             p.drawRoundedRect(QRectF(x, h - ha + 3, bw, ha), 3, 3)
 
 
+class Bus(QObject):
+    extra_done = Signal(str, bool, str)
+    statuses = Signal(dict)
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -178,7 +185,7 @@ class Window(QMainWindow):
         rl.addSpacing(14)
         self.stack = QStackedWidget()
         self.navs: list[QPushButton] = []
-        for i, name in enumerate(("Dashboard", "Connections", "Settings")):
+        for i, name in enumerate(("Dashboard", "Connections", "Extras", "Settings")):
             b = QPushButton(name)
             b.setObjectName("nav")
             b.setCheckable(True)
@@ -193,9 +200,15 @@ class Window(QMainWindow):
 
         self.stack.addWidget(self.build_dashboard())
         self.stack.addWidget(self.build_connections())
+        self.stack.addWidget(self.build_extras())
         self.stack.addWidget(self.build_settings())
+        self.bus = Bus()
+        self.bus.extra_done.connect(self.on_extra_done)
+        self.bus.statuses.connect(self.apply_statuses)
+        self.busy: set[str] = set()
         self.go(0)
         self.refresh_connections()
+        self.refresh_extras()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
@@ -282,6 +295,96 @@ class Window(QMainWindow):
         lay.addWidget(self.hr_card)
         lay.addStretch()
         return w
+
+    def build_extras(self):
+        w, lay = self.page("Extras", "Optional tools that cut tokens in other ways. Install and remove them here.")
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.Shape.NoFrame)
+        sc.setStyleSheet("QScrollArea{background:transparent}")
+        sc.viewport().setAutoFillBackground(False)
+        inner = QWidget()
+        inner.setObjectName("inner")
+        inner.setStyleSheet("QWidget#inner{background:transparent}")
+        il = QVBoxLayout(inner)
+        il.setContentsMargins(0, 0, 8, 0)
+        il.setSpacing(10)
+        self.ex = {}
+        for e in extras.CATALOG:
+            c = Card()
+            r = QHBoxLayout()
+            col = QVBoxLayout()
+            col.addWidget(label(e.name, "h2"))
+            col.addWidget(label(e.desc + ("  " + e.conflicts if e.conflicts else ""), "muted", True))
+            col.addWidget(label(e.url, "muted"))
+            st = label("Checking…", "muted", True)
+            col.addWidget(st)
+            r.addLayout(col, 1)
+            btn = QPushButton("…")
+            btn.setObjectName("ghost")
+            btn.setEnabled(False)
+            btn.setMinimumWidth(110)
+            btn.clicked.connect(lambda _=False, x=e.id: self.extra_click(x))
+            r.addWidget(btn, 0, Qt.AlignmentFlag.AlignTop)
+            c.lay.addLayout(r)
+            log = QPlainTextEdit()
+            log.setReadOnly(True)
+            log.setMaximumHeight(110)
+            log.hide()
+            c.lay.addWidget(log)
+            il.addWidget(c)
+            self.ex[e.id] = {"status": st, "btn": btn, "log": log, "state": "?"}
+        il.addStretch()
+        sc.setWidget(inner)
+        lay.addWidget(sc, 1)
+        return w
+
+    def refresh_extras(self):
+        def work():
+            pl = extras.plugin_list()
+            self.bus.statuses.emit({e.id: extras.status(e, pl) for e in extras.CATALOG})
+        threading.Thread(target=work, daemon=True).start()
+
+    def apply_statuses(self, d):
+        for k, stt in d.items():
+            if k in self.busy:
+                continue
+            row = self.ex[k]
+            row["state"] = stt
+            btn = row["btn"]
+            if stt == "installed":
+                txt, col, label_, en = "Installed", ACCENT, "Uninstall", True
+            elif stt == "outside":
+                txt, col, label_, en = "Installed by you. Left alone: manage it with the tool you used.", MUTED, "Installed", False
+            elif stt.startswith("missing:"):
+                txt, col, label_, en = f"Needs {stt[8:]} on PATH", WARN, "Install", False
+            else:
+                txt, col, label_, en = "Not installed", MUTED, "Install", True
+            row["status"].setText(txt)
+            row["status"].setStyleSheet(f"color:{col}")
+            btn.setText(label_)
+            btn.setEnabled(en)
+            btn.setObjectName("btn" if label_ == "Install" else "ghost")
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+
+    def extra_click(self, key):
+        row = self.ex[key]
+        e = extras.BY_ID[key]
+        install = row["state"] == "not-installed"
+        row["btn"].setEnabled(False)
+        row["btn"].setText("Working…")
+        row["status"].setText("Installing…" if install else "Removing…")
+        row["log"].show()
+        row["log"].setPlainText("")
+        self.busy.add(key)
+        fn = extras.install if install else extras.uninstall
+        threading.Thread(target=lambda: self.bus.extra_done.emit(key, *fn(e)), daemon=True).start()
+
+    def on_extra_done(self, key, ok, log):
+        self.busy.discard(key)
+        self.ex[key]["log"].setPlainText(("OK" if ok else "FAILED") + chr(10) + log)
+        self.refresh_extras()
 
     def build_settings(self):
         w, lay = self.page("Settings", "Changes apply to the next request. No restart needed.")

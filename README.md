@@ -40,6 +40,18 @@ Never touched: system prompt, tool definitions, user text, assistant text,
 thinking blocks, error results, and the content of recent `Read` results (an
 `Edit` must still match the file exactly).
 
+## Extras (install / uninstall inside the app)
+
+Ponytail, Chisle, Serena, Codebase Memory, Context7, MarkItDown, Caveman, RTK.
+Each runs the install commands from the project's own README; output and exit
+code are shown in the app. Only add-ons installed through this app are removed
+by it (and by the uninstaller); anything you installed yourself is shown as
+"Installed by you" and left alone. Chisle covers Ponytail and Caveman, so use
+one of them. Verified end to end: Context7 (install, detect, uninstall). The
+other seven use the documented commands but were not run here: Serena's MCP
+flags, Codebase Memory's `install -y` / `uninstall -y` and RTK's
+`init -g --uninstall` are the least certain.
+
 ## Measured savings
 
 `bench/run_bench.py` replays synthetic 20-turn agent sessions built from real
