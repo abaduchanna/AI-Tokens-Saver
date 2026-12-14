@@ -12,20 +12,45 @@ import os
 import sys
 import time
 
-from . import config, proxy
+from . import config, integrate, proxy
+
+
+def _banner(port: int, rebound: bool = False) -> None:
+    """SessionStart hook output: JSON systemMessage is shown to the user in the CLI."""
+    import json
+    d = proxy.stats(port) or {}
+    b, a = d.get("tokens_before", 0), d.get("tokens_after", 0)
+    if not d.get("enabled", True):
+        msg = "AI Token Saver: PAUSED"
+    else:
+        msg = f"AI Token Saver: ON (port {port})"
+        if b:
+            msg += f" - saved {100 * max(0, b - a) // b}% of {b:,} tokens this run"
+    if rebound:
+        msg += " | Claude Code was not bound; re-bound now, restart Claude Code once to apply"
+    print(json.dumps({"systemMessage": msg}))
 
 
 def guard() -> int:
     port = config.load_settings()["port"]
-    if proxy.running(port):
-        return 0
-    proxy.spawn_serve()
-    for _ in range(40):
-        time.sleep(0.1)
-        if proxy.running(port):
-            return 0
-    print("AI Token Saver proxy could not be started", file=sys.stderr)
-    return 0                        # never block the session
+    if not proxy.running(port):
+        proxy.spawn_serve()
+        for _ in range(40):
+            time.sleep(0.1)
+            if proxy.running(port):
+                break
+        else:
+            print("AI Token Saver proxy could not be started", file=sys.stderr)
+            return 0                    # never block the session
+    rebound = False
+    try:                                # force-bind: heal a lost ANTHROPIC_BASE_URL
+        if not integrate.claude_connected(port):
+            integrate.connect_claude(port)
+            rebound = True
+    except Exception:
+        pass
+    _banner(port, rebound)
+    return 0
 
 
 def serve() -> int:

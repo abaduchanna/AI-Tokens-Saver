@@ -1,5 +1,5 @@
 #define AppName "AI Token Saver"
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 
 [Setup]
 AppId={{5C0A7E21-93B4-4F6D-8E17-A2D9F4B1C650}
