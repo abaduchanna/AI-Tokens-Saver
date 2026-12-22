@@ -597,6 +597,11 @@ def run(hidden: bool = False) -> int:
             pass
     sys.excepthook = hook
     app = QApplication(sys.argv)
+    try:
+        from tokensaver import ui_tooltips_qt
+        ui_tooltips_qt.install(app)
+    except Exception:
+        pass  # tooltips are cosmetic
     app.setStyleSheet(QSS)
     app.setQuitOnLastWindowClosed(False)
     s = config.load_settings()
