@@ -18,6 +18,7 @@ from pathlib import Path
 HOME = Path.home()
 CLAUDE_SETTINGS = HOME / ".claude" / "settings.json"
 CLAUDE_JSON = HOME / ".claude.json"
+STATUSLINE = HOME / ".claude" / "hooks" / "ai-token-saver-statusline.sh"
 CODEX_CONFIG = HOME / ".codex" / "config.toml"
 MARK_OPEN = "# >>> ai-token-saver:codex >>>"
 MARK_CLOSE = "# <<< ai-token-saver:codex <<<"
@@ -60,6 +61,52 @@ def base_url(port: int) -> str:
     return f"http://127.0.0.1:{port}"
 
 
+# ---------------------------------------------------------------- Claude Code status line
+
+# Only a session that really goes through the running proxy gets the label, so
+# the script checks its own environment and asks the proxy, not the settings.
+STATUSLINE_SH = r"""#!/bin/bash
+# AI Token Saver status line (managed by AI Token Saver).
+IFS= read -r -d '' _
+case "$ANTHROPIC_BASE_URL" in http://127.0.0.1:*) ;; *) exit 0 ;; esac
+health=$(curl -s -m 1 --noproxy '*' "$ANTHROPIC_BASE_URL/__ats/health" 2>/dev/null)
+case "$health" in
+  *'"enabled": true'*)  printf '\033[32mai token saver mode on\033[0m\n' ;;
+  *'"enabled": false'*) printf '\033[33mai token saver mode paused\033[0m\n' ;;
+esac
+exit 0
+"""
+
+
+def _is_our_statusline(entry) -> bool:
+    return isinstance(entry, dict) and STATUSLINE.name in str(entry.get("command", ""))
+
+
+def _add_statusline(s: dict) -> None:
+    """Put our status line into settings ``s``; another tool's line is left alone."""
+    if s.get("statusLine") and not _is_our_statusline(s["statusLine"]):
+        return
+    STATUSLINE.parent.mkdir(parents=True, exist_ok=True)
+    STATUSLINE.write_bytes(STATUSLINE_SH.encode("utf-8"))       # bytes: bash needs LF
+    # Sourced and without refreshInterval: fewer processes per render on Windows.
+    s["statusLine"] = {"type": "command", "command": f'source "{STATUSLINE.as_posix()}"'}
+
+
+def ensure_statusline() -> None:
+    """Add the status line for users who connected before it existed.
+
+    The script file marks that it was added once, so a user who then removes
+    the entry from settings.json does not get it back at every session start.
+    """
+    if STATUSLINE.exists():
+        if STATUSLINE.read_bytes() != STATUSLINE_SH.encode("utf-8"):
+            STATUSLINE.write_bytes(STATUSLINE_SH.encode("utf-8"))
+        return
+    s = _read_json(CLAUDE_SETTINGS)
+    _add_statusline(s)
+    _write_json(CLAUDE_SETTINGS, s)
+
+
 # ---------------------------------------------------------------- Claude Code
 
 def claude_connected(port: int) -> bool:
@@ -76,6 +123,7 @@ def connect_claude(port: int) -> None:
     groups[:] = [g for g in groups if g.get("hooks")]
     groups.append({"matcher": "startup|resume|clear|compact",
                    "hooks": [{"type": "command", "command": guard_command(), "timeout": 8}]})
+    _add_statusline(s)
     _write_json(CLAUDE_SETTINGS, s)
 
 
@@ -94,7 +142,10 @@ def disconnect_claude(port: int) -> None:
         s["hooks"]["SessionStart"] = [g for g in groups if g.get("hooks")]
         if not s["hooks"]["SessionStart"]:
             s["hooks"].pop("SessionStart")
+    if _is_our_statusline(s.get("statusLine")):
+        s.pop("statusLine")
     _write_json(CLAUDE_SETTINGS, s)
+    STATUSLINE.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- Codex

@@ -9,7 +9,7 @@ from pathlib import Path
 from .engine import Config
 
 APP_NAME = "AI Token Saver"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 DEFAULT_PORT = 47821
 HOST = "127.0.0.1"
 

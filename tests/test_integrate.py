@@ -47,5 +47,31 @@ class T(unittest.TestCase):
         self.assertEqual([h["command"] for g in s["hooks"]["SessionStart"] for h in g["hooks"]], ["echo user-hook"])
         self.assertEqual((H / ".codex" / "config.toml").read_text(), toml)
 
+    def test_statusline(self):
+        cfg = H / ".claude" / "settings.json"
+        old = cfg.read_text()
+        load = lambda: json.loads(cfg.read_text())
+        try:
+            cfg.write_text("{}")
+            I.connect_claude(47821); I.connect_claude(47821)
+            self.assertIn(I.STATUSLINE.name, load()["statusLine"]["command"])
+            self.assertNotIn(b"\r", I.STATUSLINE.read_bytes())
+            self.assertEqual(I.find_headroom(), [])
+            # removed by the user: not forced back at session start
+            s = load(); s.pop("statusLine"); cfg.write_text(json.dumps(s))
+            I.ensure_statusline(); self.assertNotIn("statusLine", load())
+            # connected by an older version: added once
+            I.STATUSLINE.unlink(); I.ensure_statusline(); self.assertIn("statusLine", load())
+            I.disconnect_claude(47821)
+            self.assertNotIn("statusLine", load()); self.assertFalse(I.STATUSLINE.exists())
+            # another tool's status line survives
+            other = {"type": "command", "command": "mine.sh"}
+            cfg.write_text(json.dumps({"statusLine": other}))
+            I.connect_claude(47821); I.ensure_statusline(); self.assertEqual(load()["statusLine"], other)
+            I.disconnect_claude(47821); self.assertEqual(load()["statusLine"], other)
+        finally:
+            cfg.write_text(old)
+
+
 if __name__ == "__main__":
     unittest.main()

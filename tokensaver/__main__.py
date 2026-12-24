@@ -47,6 +47,7 @@ def guard() -> int:
         if not integrate.claude_connected(port):
             integrate.connect_claude(port)
             rebound = True
+        integrate.ensure_statusline()
     except Exception:
         pass
     _banner(port, rebound)

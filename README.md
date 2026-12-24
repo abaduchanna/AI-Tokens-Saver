@@ -18,6 +18,9 @@ Claude Code  ->  http://127.0.0.1:47821  ->  api.anthropic.com
   cuts off a coding session.
 * A `SessionStart` hook (`AITokenSaver.exe --guard`) restarts the proxy if it
   is not running, so a crash cannot leave Claude Code pointing at a dead port.
+* While a terminal Claude Code session runs through the proxy, its status line
+  (lower left) shows `ai token saver mode on`, or `paused`. An existing status
+  line from another tool is never replaced.
 * It fails open: if the engine throws, the original request is forwarded as is.
   Auth headers (API key or OAuth), `anthropic-beta` and streaming pass through.
 * Uninstall runs `--uninstall`, which removes the `ANTHROPIC_BASE_URL` entry,
